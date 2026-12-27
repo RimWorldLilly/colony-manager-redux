@@ -1,7 +1,7 @@
 [![RimWorld 1.7](https://img.shields.io/badge/RimWorld-1.7-brightgreen.svg)](http://rimworldgame.com/) [![Build](https://github.com/RimWorldLilly/colony-manager-redux/actions/workflows/ci.yml/badge.svg)](https://github.com/RimWorldLilly/colony-manager-redux/actions/workflows/ci.yml)
 
-> [!IMPORTANT]  
-> You might be used to downloading people's GitHub mods by using the **Code -> Download ZIP** method, but this won't work on my repos[^badpractice]; I make use of proper releases and you can always find the latest version of the mod for download on the [Releases page](https://github.com/RimWorldLilly/colony-manager-redux/releases/latest).
+> [!IMPORTANT]
+> **For an immediately installable build of the current main branch**, open [Actions → Continuous Integration](https://github.com/RimWorldLilly/colony-manager-redux/actions/workflows/ci.yml), select the latest successful run, and download the `ColonyManagerRedux-1.7-install-ready` artifact. Extract the ZIP into your RimWorld `Mods` folder; it contains a ready-made `ColonyManagerRedux` mod directory, including the compiled DLLs under `1.7/Assemblies`. The GitHub **Code → Download ZIP** archive is source code only and does not include compiled DLLs. Stable tagged builds are available from the [Releases page](https://github.com/RimWorldLilly/colony-manager-redux/releases/latest).
 
 > [!IMPORTANT]  
 > This mod depends on [ilyvion's Laboratory](https://github.com/ilyvion/ilyvion-laboratory) to work. If you're installing this mod manually (i.e. not from the Steam Workshop), make sure you install it too. Also, whenever this mod requires an update to ilyvion's Laboratory to function properly, I will make sure to announce that in the change notes, so when you update this mod, either also always update ilyvion's Laboratory, to be safe, or track which version you have so you know when to update.
