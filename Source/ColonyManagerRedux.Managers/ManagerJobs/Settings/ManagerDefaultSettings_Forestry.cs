@@ -190,6 +190,7 @@ internal sealed class ManagerDefaultSettings_Forestry : ManagerDefaultSettings
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
         {
             DefaultAllowedPlants ??= [];
+            RemoveUnavailableDefs(DefaultAllowedPlants, AvailablePlants);
         }
     }
 
