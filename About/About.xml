@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <ModMetaData>
     <packageId>Lilly.ColonyManagerRedux</packageId>
-    <url>https://github.com/ilyvion/colony-manager-redux</url>
+    <url>https://github.com/RimWorldLilly/colony-manager-redux</url>
     <name>Colony Manager Redux</name>
     <author>ilyvion, Fluffy</author>
     <description>Assign tedious managerial tasks to your colonists instead of doing them by hand: set a target for a resource and a colonist with the manager work type keeps it stocked automatically. Includes manager jobs for hunting, forestry, forestry clearing, livestock, foraging, resource gathering, power, production, and trading, plus job templates, import/export, activity logs, history graphs, and gravship support. A spiritual successor to Fluffy's Colony Manager.</description>
