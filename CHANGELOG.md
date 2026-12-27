@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Build
 
-- CI now publishes a separate install-ready RimWorld 1.7 ZIP containing the complete mod folder and compiled assemblies at `1.7/Assemblies`. The source-code ZIP remains intentionally free of generated binaries.
+- CI publishes an install-ready RimWorld 1.7 ZIP and commits the built DLLs into `1.7/Assemblies` and each optional integration's `Integrations/<name>/1.7/Assemblies` folder. After the publish job completes, the normal GitHub source ZIP also contains those compiled DLLs.
 
 ### Changed
 
