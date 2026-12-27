@@ -67,6 +67,8 @@
     <ColonyManagerRedux.Mining.BuildingCategory.Tip>Toggle all buildings in the {0} category</ColonyManagerRedux.Mining.BuildingCategory.Tip>
     <!-- settings -->
     <ColonyManagerRedux.Mining.ManagerSettings.DefaultMining>Default mining</ColonyManagerRedux.Mining.ManagerSettings.DefaultMining>
+    <ColonyManagerRedux.Mining.ManagerSettings.DefaultAllowedMinerals>Default allowed minerals</ColonyManagerRedux.Mining.ManagerSettings.DefaultAllowedMinerals>
+    <ColonyManagerRedux.Mining.ManagerSettings.DefaultAllowedBuildings>Default allowed buildings</ColonyManagerRedux.Mining.ManagerSettings.DefaultAllowedBuildings>
     <ColonyManagerRedux.Mining.ManagerSettings.DefaultChunks>Default chunks</ColonyManagerRedux.Mining.ManagerSettings.DefaultChunks>
     <ColonyManagerRedux.Mining.ManagerSettings.DefaultHealthAndSafety>Default Health and Safety</ColonyManagerRedux.Mining.ManagerSettings.DefaultHealthAndSafety>
     <!-- Logging -->

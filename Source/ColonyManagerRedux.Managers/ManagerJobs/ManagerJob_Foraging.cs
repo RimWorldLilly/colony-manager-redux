@@ -196,7 +196,13 @@ internal sealed class ManagerJob_Foraging
         ManagerJob_Foraging
     > DefaultSeeds = new DefaultSeeds<ManagerDefaultSettings_Foraging, ManagerJob_Foraging>()
         .Seed(s => s.DefaultSyncFilterAndAllowed, (j, v) => j.SyncFilterAndAllowed = v)
-        .Seed(s => s.DefaultForceFullyMature, (j, v) => j.ForceFullyMature = v);
+        .Seed(s => s.DefaultForceFullyMature, (j, v) => j.ForceFullyMature = v)
+        .Seed(s => s.DefaultNoThreshold, (j, v) =>
+            j.TriggerThreshold.Op = v ? Trigger_Threshold.Ops.NoThreshold : j.TriggerThreshold.DefaultOp
+        )
+        .Custom(s => s.DefaultAllowedPlants)
+        .Custom(s => s.DefaultInvertTargetFilter)
+        .Custom(s => s.DefaultAllowAllTargets);
 
     public override void PostMake()
     {
@@ -204,6 +210,21 @@ internal sealed class ManagerJob_Foraging
         if (foragingSettings != null)
         {
             DefaultSeeds.Apply(this, foragingSettings);
+            ApplyDefaultTargetFilter(foragingSettings);
+        }
+    }
+
+    private void ApplyDefaultTargetFilter(ManagerDefaultSettings_Foraging settings)
+    {
+        foreach (var plant in AllPlants)
+        {
+            var allowed =
+                settings.DefaultAllowAllTargets
+                || settings.DefaultInvertTargetFilter != settings.DefaultAllowedPlants.Contains(plant);
+            if (allowed)
+            {
+                SetPlantAllowed(plant, true);
+            }
         }
     }
 

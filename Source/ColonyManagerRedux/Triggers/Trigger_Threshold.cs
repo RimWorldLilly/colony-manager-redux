@@ -895,6 +895,24 @@ public sealed class Trigger_Threshold : Trigger
         // GUI.DrawTexture(iconRect, Resources.Warning);
         // GUI.color = Color.white;
 
+        if (SupportsOp(Ops.NoThreshold))
+        {
+            var noThresholdRect = new Rect(cur.x, cur.y, width, entryHeight);
+            cur.y += entryHeight;
+            var noThreshold = !HasThreshold;
+            Utilities.DrawToggle(
+                noThresholdRect,
+                LanguageData.Threshold.NoThreshold.Self,
+                LanguageData.Threshold.NoThreshold.Tip,
+                ref noThreshold,
+                leaveRoomForAdditionalIcon: false
+            );
+            if (noThreshold != !HasThreshold)
+            {
+                Op = noThreshold ? Ops.NoThreshold : DefaultOp;
+            }
+        }
+
         var countAllOnMapRect = new Rect(cur.x, cur.y, width, entryHeight);
         cur.y += entryHeight;
 

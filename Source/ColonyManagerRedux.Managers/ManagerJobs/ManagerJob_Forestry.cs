@@ -250,7 +250,13 @@ internal sealed class ManagerJob_Forestry
     > DefaultSeeds = new DefaultSeeds<ManagerDefaultSettings_Forestry, ManagerJob_Forestry>()
         .Seed(s => s.DefaultForestryJobType, (j, v) => j._type = v)
         .Seed(s => s.DefaultAllowSaplings, (j, v) => j.AllowSaplings = v)
-        .Seed(s => s.DefaultSyncFilterAndAllowed, (j, v) => j.SyncFilterAndAllowed = v);
+        .Seed(s => s.DefaultSyncFilterAndAllowed, (j, v) => j.SyncFilterAndAllowed = v)
+        .Seed(s => s.DefaultNoThreshold, (j, v) =>
+            j.TriggerThreshold.Op = v ? Trigger_Threshold.Ops.NoThreshold : j.TriggerThreshold.DefaultOp
+        )
+        .Custom(s => s.DefaultAllowedPlants)
+        .Custom(s => s.DefaultInvertTargetFilter)
+        .Custom(s => s.DefaultAllowAllTargets);
 
     public override void PostMake()
     {
@@ -258,6 +264,21 @@ internal sealed class ManagerJob_Forestry
         if (forestrySettings != null)
         {
             DefaultSeeds.Apply(this, forestrySettings);
+            ApplyDefaultTargetFilter(forestrySettings);
+        }
+    }
+
+    private void ApplyDefaultTargetFilter(ManagerDefaultSettings_Forestry settings)
+    {
+        foreach (var plant in AllPlants)
+        {
+            var allowed =
+                settings.DefaultAllowAllTargets
+                || settings.DefaultInvertTargetFilter != settings.DefaultAllowedPlants.Contains(plant);
+            if (allowed)
+            {
+                SetTreeAllowed(plant, true);
+            }
         }
     }
 

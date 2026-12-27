@@ -429,7 +429,14 @@ internal sealed class ManagerJob_Mining
         .Seed(s => s.DefaultCheckRoofSupportAdvanced, (j, v) => j.CheckRoofSupportAdvanced = v)
         .Seed(s => s.DefaultCheckRoomDivision, (j, v) => j.CheckRoomDivision = v)
         .Seed(s => s.DefaultMineThickRoofs, (j, v) => j.MineThickRoofs = v)
-        .Seed(s => s.DefaultTaskPriorityOrder, (j, v) => j.TaskPriorityOrder = [.. v]);
+        .Seed(s => s.DefaultTaskPriorityOrder, (j, v) => j.TaskPriorityOrder = [.. v])
+        .Seed(s => s.DefaultNoThreshold, (j, v) =>
+            j.TriggerThreshold.Op = v ? Trigger_Threshold.Ops.NoThreshold : j.TriggerThreshold.DefaultOp
+        )
+        .Custom(s => s.DefaultAllowedMinerals)
+        .Custom(s => s.DefaultAllowedBuildings)
+        .Custom(s => s.DefaultInvertTargetFilter)
+        .Custom(s => s.DefaultAllowAllTargets);
 
     public override void PostMake()
     {
@@ -437,6 +444,32 @@ internal sealed class ManagerJob_Mining
         if (miningSettings != null)
         {
             DefaultSeeds.Apply(this, miningSettings);
+            ApplyDefaultTargetFilter(miningSettings);
+        }
+    }
+
+    private void ApplyDefaultTargetFilter(ManagerDefaultSettings_Mining settings)
+    {
+        foreach (var building in AllDeconstructibleBuildings)
+        {
+            var allowed =
+                settings.DefaultAllowAllTargets
+                || settings.DefaultInvertTargetFilter != settings.DefaultAllowedBuildings.Contains(building);
+            if (allowed)
+            {
+                SetBuildingAllowed(building, true);
+            }
+        }
+
+        foreach (var mineral in AllMinerals)
+        {
+            var allowed =
+                settings.DefaultAllowAllTargets
+                || settings.DefaultInvertTargetFilter != settings.DefaultAllowedMinerals.Contains(mineral);
+            if (allowed)
+            {
+                SetAllowMineral(mineral, true);
+            }
         }
     }
 

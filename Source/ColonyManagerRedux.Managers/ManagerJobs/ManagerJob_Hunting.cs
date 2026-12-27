@@ -269,6 +269,13 @@ internal sealed class ManagerJob_Hunting
         .Seed(s => s.DefaultUnforbidHumanCorpses, (j, v) => j._unforbidHumanCorpses = v)
         .Seed(s => s.DefaultUseKillForMe, (j, v) => j._useKillForMe = v)
         .Seed(s => s.DefaultSyncFilterAndAllowed, (j, v) => j.SyncFilterAndAllowed = v)
+        .Seed(s => s.DefaultNoThreshold, (j, v) =>
+            j.TriggerThreshold.Op = v ? Trigger_Threshold.Ops.NoThreshold : j.TriggerThreshold.DefaultOp
+        )
+        .Custom(s => s.DefaultAllowedMeatAnimals)
+        .Custom(s => s.DefaultAllowedLeatherAnimals)
+        .Custom(s => s.DefaultInvertTargetFilter)
+        .Custom(s => s.DefaultAllowAllTargets)
         .Seed(
             s => s.DefaultAllowHumanLikeMeat,
             (j, v) =>
@@ -301,6 +308,25 @@ internal sealed class ManagerJob_Hunting
         if (huntingSettings != null)
         {
             DefaultSeeds.Apply(this, huntingSettings);
+            ApplyDefaultTargetFilter(huntingSettings);
+        }
+    }
+
+    private void ApplyDefaultTargetFilter(ManagerDefaultSettings_Hunting settings)
+    {
+        var defaultAllowedAnimals =
+            TargetResource == HuntingTargetResource.Meat
+                ? settings.DefaultAllowedMeatAnimals
+                : settings.DefaultAllowedLeatherAnimals;
+        foreach (var animal in AllAnimals)
+        {
+            var allowed =
+                settings.DefaultAllowAllTargets
+                || settings.DefaultInvertTargetFilter != defaultAllowedAnimals.Contains(animal);
+            if (allowed)
+            {
+                SetAnimalAllowed(animal, true);
+            }
         }
     }
 

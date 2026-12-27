@@ -28,6 +28,20 @@ internal sealed class ManagerDefaultSettings_Mining : ManagerDefaultSettings
     public bool DefaultCheckRoomDivision = true;
 
     public List<Task> DefaultTaskPriorityOrder = NewDefaultTaskPriorityOrder();
+    public HashSet<ThingDef> DefaultAllowedMinerals = [];
+    public HashSet<ThingDef> DefaultAllowedBuildings = [];
+    public bool DefaultInvertTargetFilter;
+    public bool DefaultAllowAllTargets;
+    public bool DefaultNoThreshold;
+
+    private readonly QuickSearchWidget _mineralSearch = new();
+    private readonly QuickSearchWidget _buildingSearch = new();
+    private List<ThingDef>? _availableMinerals;
+    private List<ThingDef> AvailableMinerals =>
+        _availableMinerals ??= [.. Utilities_Mining.GetMinerals(null)];
+    private List<ThingDef>? _availableBuildings;
+    private List<ThingDef> AvailableBuildings =>
+        _availableBuildings ??= [.. Utilities_Mining.GetDeconstructibleBuildings(null)];
 
     private static List<Task> NewDefaultTaskPriorityOrder() =>
         [Task.HaulChunks, Task.DeconstructBuildings, Task.Mine];
@@ -47,6 +61,19 @@ internal sealed class ManagerDefaultSettings_Mining : ManagerDefaultSettings
             width,
             DrawSyncFilterAndAllowed,
             LanguageData.ManagerSettings.DefaultThresholdSettings
+        );
+        Widgets_Section.Section(ref position, width, DrawTargetFilterOptions, LanguageData.ManagerSettings.DefaultTargets);
+        Widgets_Section.Section(
+            ref position,
+            width,
+            DrawAllowedMinerals,
+            LanguageData.Mining.ManagerSettings.DefaultAllowedMinerals
+        );
+        Widgets_Section.Section(
+            ref position,
+            width,
+            DrawAllowedBuildings,
+            LanguageData.Mining.ManagerSettings.DefaultAllowedBuildings
         );
         Widgets_Section.Section(
             ref position,
@@ -79,16 +106,96 @@ internal sealed class ManagerDefaultSettings_Mining : ManagerDefaultSettings
 
     public float DrawSyncFilterAndAllowed(Vector2 pos, float width)
     {
-        var rowRect = new Rect(pos.x, pos.y, width, ListEntryHeight);
-
+        var start = pos;
         Utilities.DrawToggle(
-            rowRect,
+            ref pos,
+            width,
             LanguageData.SyncFilterAndAllowed,
             LanguageData.Mining.SyncFilterAndAllowed.Tip,
             ref DefaultSyncFilterAndAllowed
         );
+        Utilities.DrawToggle(
+            ref pos,
+            width,
+            LanguageData.Threshold.NoThreshold.Self,
+            LanguageData.Threshold.NoThreshold.Tip,
+            ref DefaultNoThreshold
+        );
+        return pos.y - start.y;
+    }
 
-        return ListEntryHeight;
+    public float DrawTargetFilterOptions(Vector2 pos, float width)
+    {
+        var start = pos;
+        Utilities.DrawToggle(
+            ref pos,
+            width,
+            LanguageData.Common.AllowAllTargets,
+            LanguageData.Common.AllowAllTargets.Tip,
+            ref DefaultAllowAllTargets
+        );
+        Utilities.DrawToggle(
+            ref pos,
+            width,
+            LanguageData.Common.InvertTargetFilter,
+            LanguageData.Common.InvertTargetFilter.Tip,
+            ref DefaultInvertTargetFilter
+        );
+        return pos.y - start.y;
+    }
+
+    public float DrawAllowedMinerals(Vector2 pos, float width)
+    {
+        var start = pos;
+        pos.y += Utilities.DrawToggleDefList(
+            pos,
+            width,
+            AvailableMinerals,
+            DefaultAllowedMinerals.Contains,
+            (mineral, allow) =>
+            {
+                if (allow)
+                {
+                    _ = DefaultAllowedMinerals.Add(mineral);
+                }
+                else
+                {
+                    _ = DefaultAllowedMinerals.Remove(mineral);
+                }
+            },
+            mineral => mineral.LabelCap.Resolve(),
+            mineral => new TipSignal(() => mineral.description ?? mineral.LabelCap.Resolve(), mineral.GetHashCode()),
+            (rect, mineral) => Widgets.InfoCardButton(rect, mineral),
+            search: _mineralSearch
+        );
+        return pos.y - start.y;
+    }
+
+    public float DrawAllowedBuildings(Vector2 pos, float width)
+    {
+        var start = pos;
+        pos.y += Utilities.DrawToggleDefList(
+            pos,
+            width,
+            AvailableBuildings,
+            DefaultAllowedBuildings.Contains,
+            (building, allow) =>
+            {
+                if (allow)
+                {
+                    _ = DefaultAllowedBuildings.Add(building);
+                }
+                else
+                {
+                    _ = DefaultAllowedBuildings.Remove(building);
+                }
+            },
+            building => building.LabelCap.Resolve(),
+            building => new TipSignal(() => building.description ?? building.LabelCap.Resolve(), building.GetHashCode()),
+            (rect, building) => Widgets.InfoCardButton(rect, building),
+            search: _buildingSearch
+        );
+        return pos.y - start.y;
     }
 
     public float DrawTaskPriorityOrder(Vector2 pos, float width) =>
@@ -250,9 +357,16 @@ internal sealed class ManagerDefaultSettings_Mining : ManagerDefaultSettings
             "defaultTaskPriorityOrder",
             LookMode.Value
         );
+        Scribe_Collections.Look(ref DefaultAllowedMinerals, "defaultAllowedMinerals", LookMode.Def);
+        Scribe_Collections.Look(ref DefaultAllowedBuildings, "defaultAllowedBuildings", LookMode.Def);
+        Scribe_Values.Look(ref DefaultInvertTargetFilter, "defaultInvertTargetFilter", false);
+        Scribe_Values.Look(ref DefaultAllowAllTargets, "defaultAllowAllTargets", false);
+        Scribe_Values.Look(ref DefaultNoThreshold, "defaultNoThreshold", false);
 
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
         {
+            DefaultAllowedMinerals ??= [];
+            DefaultAllowedBuildings ??= [];
             DefaultTaskPriorityOrder = Utilities_Mining.EnsureAllEnumValuesPresent(
                 DefaultTaskPriorityOrder ?? NewDefaultTaskPriorityOrder(),
                 [.. Enum.GetValues<Task>()]

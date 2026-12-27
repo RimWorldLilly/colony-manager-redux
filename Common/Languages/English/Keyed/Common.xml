@@ -43,6 +43,10 @@
     <ColonyManagerRedux.Common.Copy.Tip>Start a new job with this job's settings. Change what you need, then click 'Manage!' to have your managers start managing it.</ColonyManagerRedux.Common.Copy.Tip>
     <ColonyManagerRedux.Common.Copy.Failed>This job could not be copied. See the log for the error.</ColonyManagerRedux.Common.Copy.Failed>
     <ColonyManagerRedux.Common.None>None</ColonyManagerRedux.Common.None>
+    <ColonyManagerRedux.Common.AllowAllTargets>Allow all targets</ColonyManagerRedux.Common.AllowAllTargets>
+    <ColonyManagerRedux.Common.AllowAllTargets.Tip>When enabled, every available target is allowed, regardless of the selected entries in the filter list.</ColonyManagerRedux.Common.AllowAllTargets.Tip>
+    <ColonyManagerRedux.Common.InvertTargetFilter>Invert target filter</ColonyManagerRedux.Common.InvertTargetFilter>
+    <ColonyManagerRedux.Common.InvertTargetFilter.Tip>When enabled, checked entries are excluded and all other available targets are allowed. When disabled, checked entries are allowed and unchecked entries are excluded.</ColonyManagerRedux.Common.InvertTargetFilter.Tip>
     <ColonyManagerRedux.Common.Expensive.Tip>Enabling this setting may decrease performance, particularly on large maps, mountainous maps, jobs with many potential targets, and colonies with high numbers of colonists.</ColonyManagerRedux.Common.Expensive.Tip>
     <!-- params: {0}: jobName -->
     <ColonyManagerRedux.Common.GoToJob>Go to {0} job</ColonyManagerRedux.Common.GoToJob>

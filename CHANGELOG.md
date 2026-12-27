@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- New manager jobs can inherit target filters from Job Defaults, including inverted filters and an option to allow every target. Hunting keeps separate filters for meat and leather; mining configures minerals and buildings under the tab's shared filter mode.
+- Threshold-based manager tabs now have a direct 'No threshold' checkbox, and the Hunting, Forestry, Foraging and Mining Job Defaults can enable it for newly created jobs.
+
 ## [0.29.0] - 2026-12-23
 
 ### Dependencies

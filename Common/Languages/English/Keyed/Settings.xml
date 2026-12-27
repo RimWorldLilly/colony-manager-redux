@@ -20,6 +20,7 @@
     <ColonyManagerRedux.ShowInfoCardButtonsWherePossible>Show info card buttons where possible</ColonyManagerRedux.ShowInfoCardButtonsWherePossible>
     <ColonyManagerRedux.ShowInfoCardButtonsWherePossible.Tip>When this setting is enabled, info card buttons will be shown for things in manager jobs where applicable, providing quick access to relevant information.</ColonyManagerRedux.ShowInfoCardButtonsWherePossible.Tip>
     <ColonyManagerRedux.ManagerSettings.DefaultThresholdSettings>Default threshold settings</ColonyManagerRedux.ManagerSettings.DefaultThresholdSettings>
+    <ColonyManagerRedux.ManagerSettings.DefaultTargets>Default target filter</ColonyManagerRedux.ManagerSettings.DefaultTargets>
     <ColonyManagerRedux.ManagerSettings.TargetCount>Active if: &lt; {0}</ColonyManagerRedux.ManagerSettings.TargetCount>
     <ColonyManagerRedux.ManagerSettings.DefaultTaskPriorityOrder>Default task priority</ColonyManagerRedux.ManagerSettings.DefaultTaskPriorityOrder>
     <ColonyManagerRedux.ManagerSettings.CustomUpdateIntervals>Custom update intervals</ColonyManagerRedux.ManagerSettings.CustomUpdateIntervals>

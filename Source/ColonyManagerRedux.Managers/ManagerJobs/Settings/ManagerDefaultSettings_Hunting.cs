@@ -19,6 +19,20 @@ internal sealed class ManagerDefaultSettings_Hunting : ManagerDefaultSettings
     public bool DefaultUnforbidAllCorpses = true;
     public bool DefaultUnforbidHumanCorpses;
     public bool DefaultUseKillForMe;
+    public HashSet<PawnKindDef> DefaultAllowedMeatAnimals = [];
+    public HashSet<PawnKindDef> DefaultAllowedLeatherAnimals = [];
+    public bool DefaultInvertTargetFilter;
+    public bool DefaultAllowAllTargets;
+    public bool DefaultNoThreshold;
+
+    private readonly QuickSearchWidget _animalSearch = new();
+    private List<PawnKindDef>? _availableAnimals;
+    private List<PawnKindDef> AvailableAnimals =>
+        _availableAnimals ??= [.. Utilities_Hunting.GetMapPawnKindDefs(null)];
+    private HashSet<PawnKindDef> DefaultAllowedAnimals =>
+        DefaultTargetResource == ManagerJob_Hunting.HuntingTargetResource.Meat
+            ? DefaultAllowedMeatAnimals
+            : DefaultAllowedLeatherAnimals;
 
     public override void DoTabContents(Rect rect)
     {
@@ -42,6 +56,7 @@ internal sealed class ManagerDefaultSettings_Hunting : ManagerDefaultSettings
             DrawThresholdSettings,
             LanguageData.ManagerSettings.DefaultThresholdSettings
         );
+        Widgets_Section.Section(ref position, width, DrawAllowedAnimals, LanguageData.ManagerSettings.DefaultTargets);
         if (ManagerJob_Hunting.KillForMeAvailable)
         {
             Widgets_Section.Section(ref position, width, DrawUseKillForMe);
@@ -60,6 +75,13 @@ internal sealed class ManagerDefaultSettings_Hunting : ManagerDefaultSettings
             LanguageData.SyncFilterAndAllowed,
             LanguageData.Hunting.SyncFilterAndAllowed.Tip,
             ref DefaultSyncFilterAndAllowed
+        );
+        Utilities.DrawToggle(
+            ref pos,
+            width,
+            LanguageData.Threshold.NoThreshold.Self,
+            LanguageData.Threshold.NoThreshold.Tip,
+            ref DefaultNoThreshold
         );
         pos.y += DrawAllowWeirdMeat(pos, width);
 
@@ -120,6 +142,47 @@ internal sealed class ManagerDefaultSettings_Hunting : ManagerDefaultSettings
             );
         }
 
+        return pos.y - start.y;
+    }
+
+    public float DrawAllowedAnimals(Vector2 pos, float width)
+    {
+        var start = pos;
+        Utilities.DrawToggle(
+            ref pos,
+            width,
+            LanguageData.Common.AllowAllTargets,
+            LanguageData.Common.AllowAllTargets.Tip,
+            ref DefaultAllowAllTargets
+        );
+        Utilities.DrawToggle(
+            ref pos,
+            width,
+            LanguageData.Common.InvertTargetFilter,
+            LanguageData.Common.InvertTargetFilter.Tip,
+            ref DefaultInvertTargetFilter
+        );
+        pos.y += Utilities.DrawToggleDefList(
+            pos,
+            width,
+            AvailableAnimals,
+            DefaultAllowedAnimals.Contains,
+            (animal, allow) =>
+            {
+                if (allow)
+                {
+                    _ = DefaultAllowedAnimals.Add(animal);
+                }
+                else
+                {
+                    _ = DefaultAllowedAnimals.Remove(animal);
+                }
+            },
+            animal => animal.LabelCap.Resolve(),
+            animal => new TipSignal(animal.LabelCap.Resolve(), animal.GetHashCode()),
+            (rect, animal) => Widgets.InfoCardButton(rect, animal.race),
+            search: _animalSearch
+        );
         return pos.y - start.y;
     }
 
@@ -186,6 +249,17 @@ internal sealed class ManagerDefaultSettings_Hunting : ManagerDefaultSettings
         Scribe_Values.Look(ref DefaultUnforbidAllCorpses, "defaultUnforbidAllCorpses", true);
         Scribe_Values.Look(ref DefaultUnforbidHumanCorpses, "defaultUnforbidHumanCorpses", false);
         Scribe_Values.Look(ref DefaultUseKillForMe, "defaultUseKillForMe", false);
+        Scribe_Collections.Look(ref DefaultAllowedMeatAnimals, "defaultAllowedMeatAnimals", LookMode.Def);
+        Scribe_Collections.Look(ref DefaultAllowedLeatherAnimals, "defaultAllowedLeatherAnimals", LookMode.Def);
+        Scribe_Values.Look(ref DefaultInvertTargetFilter, "defaultInvertTargetFilter", false);
+        Scribe_Values.Look(ref DefaultAllowAllTargets, "defaultAllowAllTargets", false);
+        Scribe_Values.Look(ref DefaultNoThreshold, "defaultNoThreshold", false);
+
+        if (Scribe.mode == LoadSaveMode.PostLoadInit)
+        {
+            DefaultAllowedMeatAnimals ??= [];
+            DefaultAllowedLeatherAnimals ??= [];
+        }
     }
 
     public override bool MigrateFrom(ManagerSettings legacy)
