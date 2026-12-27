@@ -64,7 +64,7 @@ internal sealed class ManagerSettings_Production : ManagerSettings
         var addRect = new Rect(pos.x, pos.y, width, ListEntryHeight);
         if (Widgets.ButtonText(addRect, LanguageData.Production.AddReservedStock))
         {
-            Find.WindowStack.Add(new FloatMenu(BuildAddReservedStockOptions()));
+            Find.WindowStack.Add(new Window_ReservedResourcePicker(this));
         }
         pos.y += ListEntryHeight;
 
@@ -123,24 +123,6 @@ internal sealed class ManagerSettings_Production : ManagerSettings
         }
 
         return ListEntryHeight;
-    }
-
-    private List<FloatMenuOption> BuildAddReservedStockOptions()
-    {
-        var opts = new List<FloatMenuOption>();
-        var candidateFilter = ThingFilter.CreateOnlyEverStorableThingFilter();
-        foreach (
-            var thingDef in candidateFilter
-                .AllowedThingDefs.Where(td => !ReservedStock.ContainsKey(td))
-                .OrderBy(td => td.LabelCap.ToString(), StringComparer.OrdinalIgnoreCase)
-        )
-        {
-            var thingDefLocal = thingDef;
-            opts.Add(
-                new FloatMenuOption(thingDefLocal.LabelCap, () => ReservedStock[thingDefLocal] = 0)
-            );
-        }
-        return opts;
     }
 
     public override void ExposeData()
