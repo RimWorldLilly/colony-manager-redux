@@ -15,6 +15,8 @@
             <Private>false</Private>
         </ProjectReference>
         <ProjectReference Include="$(ProjectDependenciesBasePath)\RealisticOrbitalTrade\Source\RealisticOrbitalTrade\RealisticOrbitalTrade.csproj">
+            <!-- Colony Manager Redux's VersionCheckDef is the authoritative Laboratory requirement for this bundled source dependency. -->
+            <AdditionalProperties>CheckLaboratoryVersion=false</AdditionalProperties>
             <CopyLocal>False</CopyLocal>
             <Private>false</Private>
         </ProjectReference>
