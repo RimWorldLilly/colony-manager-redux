@@ -122,6 +122,19 @@ public abstract class ManagerDefaultSettings : IExposable, IManagerDefOwnedSetti
     }
 
     /// <summary>
+    /// Removes saved Def references that are no longer supplied by the loaded mod set.
+    /// </summary>
+    internal static void RemoveUnavailableDefs<TDef>(
+        HashSet<TDef> savedDefs,
+        IEnumerable<TDef> availableDefs
+    )
+        where TDef : Def
+    {
+        var available = availableDefs.ToHashSet();
+        savedDefs.RemoveWhere(def => def is null || !available.Contains(def));
+    }
+
+    /// <summary>
     /// Draws a section for each of <see cref="CompDefaultSettings"/>. Call it inside the section
     /// column that <see cref="DoTabContents"/> draws, after this job type's own sections.
     /// </summary>
