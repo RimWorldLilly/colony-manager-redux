@@ -28,3 +28,30 @@ jobs:
                 Integrations
                 Odyssey
             steam_workshop_folder_path: ..\..\.deps\refs
+
+    package:
+        name: Package install-ready RimWorld 1.7 mod
+        needs: build
+        runs-on: ubuntu-latest
+        steps:
+            - name: Download compiled mod files
+              uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+              with:
+                  name: ${{ needs.build.outputs.artifact_name }}
+                  path: ColonyManagerRedux
+
+            - name: Verify package layout and create install-ready ZIP
+              shell: bash
+              run: |
+                  test -f "ColonyManagerRedux/About/About.xml"
+                  test -f "ColonyManagerRedux/LoadFolders.xml"
+                  test -f "ColonyManagerRedux/1.7/Assemblies/ColonyManagerRedux.dll"
+                  zip -qr "ColonyManagerRedux-1.7-install-ready.zip" "ColonyManagerRedux"
+
+            - name: Upload install-ready package
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              with:
+                  name: ColonyManagerRedux-1.7-install-ready
+                  path: ColonyManagerRedux-1.7-install-ready.zip
+                  if-no-files-found: error
+                  retention-days: 90
