@@ -259,6 +259,8 @@ internal sealed class ManagerDefaultSettings_Hunting : ManagerDefaultSettings
         {
             DefaultAllowedMeatAnimals ??= [];
             DefaultAllowedLeatherAnimals ??= [];
+            RemoveUnavailableDefs(DefaultAllowedMeatAnimals, AvailableAnimals);
+            RemoveUnavailableDefs(DefaultAllowedLeatherAnimals, AvailableAnimals);
         }
     }
 
