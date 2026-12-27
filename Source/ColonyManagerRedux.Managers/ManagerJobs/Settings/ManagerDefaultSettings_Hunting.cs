@@ -151,14 +151,14 @@ internal sealed class ManagerDefaultSettings_Hunting : ManagerDefaultSettings
         Utilities.DrawToggle(
             ref pos,
             width,
-            LanguageData.Common.AllowAllTargets,
+            LanguageData.Common.AllowAllTargets.Self,
             LanguageData.Common.AllowAllTargets.Tip,
             ref DefaultAllowAllTargets
         );
         Utilities.DrawToggle(
             ref pos,
             width,
-            LanguageData.Common.InvertTargetFilter,
+            LanguageData.Common.InvertTargetFilter.Self,
             LanguageData.Common.InvertTargetFilter.Tip,
             ref DefaultInvertTargetFilter
         );
