@@ -9,6 +9,12 @@ namespace ColonyManagerRedux;
 public interface IJobLogger
 {
     /// <summary>
+    /// Gets whether this logger currently records entries. The default keeps existing
+    /// third-party implementations enabled.
+    /// </summary>
+    bool Enabled => true;
+
+    /// <summary>
     /// Adds a log entry to the job logger.
     /// </summary>
     /// <param name="log">The log entry to add.</param>

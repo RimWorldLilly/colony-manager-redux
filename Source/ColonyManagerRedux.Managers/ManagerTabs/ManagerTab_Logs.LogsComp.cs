@@ -12,22 +12,85 @@ internal partial class ManagerTab_Logs
     {
         // This is set by Initialize immediately after the comp is instantiated
         private CircularBuffer<ManagerLog> _logs = null!;
-        public IEnumerable<ManagerLog> Logs => _logs;
-        private bool _enabled = true;
+        private bool _enabled;
+
+        private static ManagerSettings_Logs CurrentSettings =>
+            ColonyManagerReduxMod.Settings.ManagerSettingsFor<ManagerSettings_Logs>(
+                ManagerDefOf.CM_LogsManager
+            )!;
+
+        public IEnumerable<ManagerLog> Logs
+        {
+            get
+            {
+                ApplyCurrentSettings();
+                return _logs;
+            }
+        }
+
+        public bool Enabled => _enabled && !CurrentSettings.DisableLogRecording;
 
         public override void Initialize()
         {
-            var logSettings =
-                ColonyManagerReduxMod.Settings.ManagerSettingsFor<ManagerSettings_Logs>(
-                    ManagerDefOf.CM_LogsManager
-                )!;
-            var (capacity, enabled) = ComputeCapacity(logSettings.KeepLogCount);
+            var settings = CurrentSettings;
+            var (capacity, enabled) = ComputeCapacity(
+                settings.KeepLogCount,
+                settings.DisableLogRecording
+            );
             _logs = new(capacity);
             _enabled = enabled;
         }
 
         internal static (int Capacity, bool Enabled) ComputeCapacity(int keepLogCount) =>
-            (keepLogCount > 0 ? keepLogCount : 1, keepLogCount > 0);
+            ComputeCapacity(keepLogCount, disableLogRecording: false);
+
+        internal static (int Capacity, bool Enabled) ComputeCapacity(
+            int keepLogCount,
+            bool disableLogRecording
+        ) => (
+            keepLogCount > 0 ? keepLogCount : 1,
+            keepLogCount > 0 && !disableLogRecording
+        );
+
+        private void ApplyCurrentSettings()
+        {
+            var settings = CurrentSettings;
+            var (capacity, enabled) = ComputeCapacity(
+                settings.KeepLogCount,
+                settings.DisableLogRecording
+            );
+
+            if (_logs == null)
+            {
+                _logs = new(capacity);
+                _enabled = enabled;
+                return;
+            }
+
+            if (!enabled)
+            {
+                _logs.Clear();
+                _enabled = false;
+                return;
+            }
+
+            if (!_enabled)
+            {
+                _logs = new(capacity);
+                _enabled = true;
+                return;
+            }
+
+            if (_logs.Capacity != capacity)
+            {
+                var oldLogs = _logs;
+                _logs = new(capacity);
+                foreach (var log in ResizeKeepingNewest([.. oldLogs], capacity))
+                {
+                    _logs.PushBack(log);
+                }
+            }
+        }
 
         internal static List<T> ResizeKeepingNewest<T>(
             IReadOnlyList<T> oldestToNewest,
@@ -36,6 +99,7 @@ internal partial class ManagerTab_Logs
 
         public void AddLog(ManagerLog log)
         {
+            ApplyCurrentSettings();
             if (_enabled)
             {
                 _logs.PushBack(log);
@@ -44,6 +108,12 @@ internal partial class ManagerTab_Logs
 
         public override void Notify_JobDeleted(ManagerJob job)
         {
+            ApplyCurrentSettings();
+            if (!_enabled)
+            {
+                return;
+            }
+
             foreach (var log in _logs)
             {
                 log.ForgetJob(job);
@@ -54,29 +124,20 @@ internal partial class ManagerTab_Logs
         {
             base.PostExposeData();
 
+            if (Scribe.mode == LoadSaveMode.Saving)
+            {
+                ApplyCurrentSettings();
+            }
             Scribe_CircularBuffer.Look(ref _logs!, "logs");
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
-                var logSettings =
-                    ColonyManagerReduxMod.Settings.ManagerSettingsFor<ManagerSettings_Logs>(
-                        ManagerDefOf.CM_LogsManager
-                    )!;
-                var (capacity, enabled) = ComputeCapacity(logSettings.KeepLogCount);
-                _enabled = enabled;
-                if (_logs == null)
+                var loadedLogs = _logs;
+                _logs = null!;
+                _enabled = false;
+                ApplyCurrentSettings();
+                if (_enabled && loadedLogs != null)
                 {
-                    _logs = new(capacity);
-                }
-                else if (!_enabled)
-                {
-                    _logs.Clear();
-                }
-                else if (_logs.Capacity != logSettings.KeepLogCount)
-                {
-                    // The KeepLogCount setting has changed; we need to resize the logs buffer.
-                    var oldLogs = _logs;
-                    _logs = new(capacity);
-                    foreach (var log in ResizeKeepingNewest([.. oldLogs], capacity))
+                    foreach (var log in ResizeKeepingNewest([.. loadedLogs], _logs.Capacity))
                     {
                         _logs.PushBack(log);
                     }

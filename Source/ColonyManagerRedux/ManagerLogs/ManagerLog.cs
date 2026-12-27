@@ -33,7 +33,30 @@ public class ManagerLog : IExposable
             Find.WorldGrid.LongLatOf(_mapTile)
         );
 
-    private List<LogDetails> _details = [];
+    private List<LogDetails>? _details = [];
+    private bool _recordDetails = true;
+
+    /// <summary>
+    /// Gets whether details are currently collected for this log.
+    /// </summary>
+    public bool IsRecordingDetails => _recordDetails;
+
+    /// <summary>
+    /// Changes detail collection for an in-progress log. Disabling it releases any details
+    /// already accumulated for this work item.
+    /// </summary>
+    internal void SetRecordDetails(bool enabled)
+    {
+        _recordDetails = enabled;
+        if (enabled)
+        {
+            _details ??= [];
+        }
+        else
+        {
+            _details = null;
+        }
+    }
 
     /// <summary>
     /// Gets the details associated with this log entry.
@@ -42,13 +65,17 @@ public class ManagerLog : IExposable
     {
         get
         {
-            if (!_workDone && _details.Count == 0)
+            var details = _details;
+            if (!_workDone && (details?.Count ?? 0) == 0)
             {
                 yield return new LogDetails(LanguageData.Logs.NoWorkDone);
             }
-            foreach (var detail in _details)
+            if (details != null)
             {
-                yield return detail;
+                foreach (var detail in details)
+                {
+                    yield return detail;
+                }
             }
         }
     }
@@ -133,9 +160,14 @@ public class ManagerLog : IExposable
     /// Creates a new log entry for the specified originating job.
     /// </summary>
     /// <param name="originatingJob">The originating manager job.</param>
-    public ManagerLog(ManagerJob originatingJob)
+    public ManagerLog(ManagerJob originatingJob, bool recordDetails = true)
     {
         ArgumentNullException.ThrowIfNull(originatingJob);
+        _recordDetails = recordDetails;
+        if (!recordDetails)
+        {
+            _details = null;
+        }
 
         _originatingDef = originatingJob.Def;
         _originatingJob = originatingJob;
@@ -159,6 +191,10 @@ public class ManagerLog : IExposable
         Scribe_Values.Look(ref _mapTile, "mapTile");
         Scribe_Values.Look(ref _logTick, "logTick");
         Scribe_Collections.Look(ref _details, "details", LookMode.Deep);
+        if (Scribe.mode == LoadSaveMode.PostLoadInit && _originatingJob != null)
+        {
+            SetRecordDetails(_originatingJob.Manager.JobTracker.ShouldRecordLogs);
+        }
     }
 
     /// <summary>
@@ -166,16 +202,26 @@ public class ManagerLog : IExposable
     /// </summary>
     /// <param name="detailText">The detail text.</param>
     /// <param name="targets">The associated targets.</param>
-    public void AddDetail(string detailText, IEnumerable<LocalTargetInfo> targets) =>
-        _details.Add(new LogDetails(detailText, targets));
+    public void AddDetail(string detailText, IEnumerable<LocalTargetInfo> targets)
+    {
+        if (_recordDetails)
+        {
+            (_details ??= []).Add(new LogDetails(detailText, targets));
+        }
+    }
 
     /// <summary>
     /// Adds a detail entry to the log with the specified text and targets.
     /// </summary>
     /// <param name="detailText">The detail text.</param>
     /// <param name="targets">The associated targets.</param>
-    public void AddDetail(string detailText, params LocalTargetInfo[] targets) =>
-        _details.Add(new LogDetails(detailText, targets));
+    public void AddDetail(string detailText, params LocalTargetInfo[] targets)
+    {
+        if (_recordDetails)
+        {
+            (_details ??= []).Add(new LogDetails(detailText, targets));
+        }
+    }
 }
 
 /// <summary>

@@ -38,4 +38,8 @@ internal sealed class LogsCompTests
     [Test]
     public static void PositiveKeepLogCountIsEnabledWithThatCapacity() =>
         Expect.AreEqual((25, true), ManagerTab_Logs.LogsComp.ComputeCapacity(25));
+
+    [Test]
+    public static void ExplicitDisableOverridesPositiveRetentionCount() =>
+        Expect.AreEqual((25, false), ManagerTab_Logs.LogsComp.ComputeCapacity(25, true));
 }

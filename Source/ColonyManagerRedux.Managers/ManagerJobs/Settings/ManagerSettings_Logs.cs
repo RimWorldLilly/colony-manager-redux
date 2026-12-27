@@ -9,6 +9,7 @@ namespace ColonyManagerRedux.Managers;
 internal sealed class ManagerSettings_Logs : ManagerSettings
 {
     public int KeepLogCount = 100;
+    public bool DisableLogRecording;
     public bool ShowLogsWithNoWorkDone = true;
 
     public override void DoTabContents(Rect rect)
@@ -27,16 +28,27 @@ internal sealed class ManagerSettings_Logs : ManagerSettings
 
     public float DrawLogSettings(Vector2 cur, float width)
     {
-        Settings.DrawIntSliderConfig(
-            KeepLogCount,
-            v => KeepLogCount = v,
-            DefaultMaxUpperThreshold,
+        Utilities.DrawToggle(
             ref cur,
             width,
-            SliderHeight,
-            LanguageData.Logs.ManagerSettings.KeepLogCount.Self(KeepLogCount),
-            LanguageData.Logs.ManagerSettings.KeepLogCount.Tip
+            LanguageData.Logs.ManagerSettings.DisableLogRecording.Self,
+            LanguageData.Logs.ManagerSettings.DisableLogRecording.Tip,
+            ref DisableLogRecording
         );
+
+        if (!DisableLogRecording)
+        {
+            Settings.DrawIntSliderConfig(
+                KeepLogCount,
+                v => KeepLogCount = v,
+                DefaultMaxUpperThreshold,
+                ref cur,
+                width,
+                SliderHeight,
+                LanguageData.Logs.ManagerSettings.KeepLogCount.Self(KeepLogCount),
+                LanguageData.Logs.ManagerSettings.KeepLogCount.Tip
+            );
+        }
 
         return cur.y;
     }
@@ -46,7 +58,7 @@ internal sealed class ManagerSettings_Logs : ManagerSettings
         base.ExposeData();
 
         Scribe_Values.Look(ref KeepLogCount, "keepLogCount", 100);
-
+        Scribe_Values.Look(ref DisableLogRecording, "disableLogRecording", false);
         Scribe_Values.Look(ref ShowLogsWithNoWorkDone, "showLogsWithNoWorkDone", true);
     }
 }

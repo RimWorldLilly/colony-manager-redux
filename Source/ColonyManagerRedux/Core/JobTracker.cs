@@ -22,6 +22,12 @@ public class JobTracker(Manager manager) : IExposable
 {
     private readonly Manager _manager = manager;
 
+    /// <summary>
+    /// Whether any job logger currently records job details.
+    /// </summary>
+    internal bool ShouldRecordLogs =>
+        _manager.CompsOfType<IJobLogger>().Any(logger => logger.Enabled);
+
     private List<ManagerJob> jobs = [];
 
     internal List<ManagerJob> JobList
@@ -624,7 +630,8 @@ public class JobTracker(Manager manager) : IExposable
                 yield break;
             }
 
-            ManagerLog log = new(job) { LogLabel = jobLogLabel };
+            var recordLogs = ShouldRecordLogs;
+            ManagerLog log = new(job, recordLogs) { LogLabel = jobLogLabel };
             var wasCompleted = job.JobState == ManagerJobState.Completed;
             var pending = new PendingJobWork(job, log, wasCompleted, responsibleForFlag)
             {
@@ -750,6 +757,7 @@ public class JobTracker(Manager manager) : IExposable
     {
         var job = pending.Job;
         var log = pending.Log;
+        log.SetRecordDetails(ShouldRecordLogs);
         var workDone = pending.WorkDone;
 
         // Work that isn't part of a run isn't cancelled when its job is deleted or suspended.
@@ -853,7 +861,7 @@ public class JobTracker(Manager manager) : IExposable
             yield break;
         }
 
-        if (ShouldLogJobRun(pending.WasCompleted, job.JobState))
+        if (log.IsRecordingDetails && ShouldLogJobRun(pending.WasCompleted, job.JobState))
         {
             // Don't log jobs where the state is Completed both before and after; those runs
             // are only for checking whether a job should be resumed again, and it was
