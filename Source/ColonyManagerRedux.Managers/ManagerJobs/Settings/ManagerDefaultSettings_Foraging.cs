@@ -130,6 +130,7 @@ internal sealed class ManagerDefaultSettings_Foraging : ManagerDefaultSettings
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
         {
             DefaultAllowedPlants ??= [];
+            RemoveUnavailableDefs(DefaultAllowedPlants, AvailablePlants);
         }
     }
 
