@@ -124,7 +124,7 @@ public abstract class ManagerDefaultSettings : IExposable, IManagerDefOwnedSetti
     /// <summary>
     /// Removes saved Def references that are no longer supplied by the loaded mod set.
     /// </summary>
-    internal static void RemoveUnavailableDefs<TDef>(
+    protected static void RemoveUnavailableDefs<TDef>(
         HashSet<TDef> savedDefs,
         IEnumerable<TDef> availableDefs
     )
