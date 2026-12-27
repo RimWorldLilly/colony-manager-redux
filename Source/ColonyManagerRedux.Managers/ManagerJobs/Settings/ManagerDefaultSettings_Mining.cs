@@ -367,6 +367,8 @@ internal sealed class ManagerDefaultSettings_Mining : ManagerDefaultSettings
         {
             DefaultAllowedMinerals ??= [];
             DefaultAllowedBuildings ??= [];
+            RemoveUnavailableDefs(DefaultAllowedMinerals, AvailableMinerals);
+            RemoveUnavailableDefs(DefaultAllowedBuildings, AvailableBuildings);
             DefaultTaskPriorityOrder = Utilities_Mining.EnsureAllEnumValuesPresent(
                 DefaultTaskPriorityOrder ?? NewDefaultTaskPriorityOrder(),
                 [.. Enum.GetValues<Task>()]
