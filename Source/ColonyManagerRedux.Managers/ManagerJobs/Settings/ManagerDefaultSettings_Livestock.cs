@@ -780,6 +780,20 @@ internal sealed class PawnKindSettings : IExposable
         return rowRect.yMax - start.y;
     }
 
+    internal void ReconcileDefReferences(
+        ManagerDefaultSettings_Livestock owner,
+        PawnKindDef? pawnKindDef,
+        IReadOnlyCollection<TrainableDef> availableTrainingTargets
+    )
+    {
+        _def = pawnKindDef;
+        settings = owner;
+        EnabledTrainingTargets ??= [];
+        EnabledTrainingTargets.RemoveWhere(target =>
+            target is null || !availableTrainingTargets.Contains(target)
+        );
+    }
+
     public void ExposeData()
     {
         Scribe_Defs.Look(ref _def, "def");
@@ -912,8 +926,39 @@ internal sealed class ManagerDefaultSettings_Livestock : ManagerDefaultSettings
     private readonly List<TabRecord> _tmpTabRecords = [];
     private bool _hasLoggedInvalidValue;
 
+    internal void ReconcileAvailableOverrides(
+        IReadOnlyCollection<PawnKindDef> availablePawnKinds,
+        IReadOnlyCollection<TrainableDef> availableTrainingTargets
+    )
+    {
+        defaults ??= new();
+        defaults.ReconcileDefReferences(this, null, availableTrainingTargets);
+
+        overrides ??= [];
+        var validPawnKinds = availablePawnKinds.ToHashSet();
+        var validOverrides = new Dictionary<PawnKindDef, PawnKindSettings>();
+        foreach (var (pawnKind, pawnSettings) in overrides)
+        {
+            if (pawnKind is null || pawnSettings is null || !validPawnKinds.Contains(pawnKind))
+            {
+                continue;
+            }
+
+            pawnSettings.ReconcileDefReferences(this, pawnKind, availableTrainingTargets);
+            validOverrides[pawnKind] = pawnSettings;
+        }
+        overrides = validOverrides;
+
+        if (currentOverrideTab is not null && !overrides.Values.Contains(currentOverrideTab))
+        {
+            currentOverrideTab = null;
+            _currentLivestockSettingsTab = -1;
+        }
+    }
+
     public override void DoTabContents(Rect rect)
     {
+        ReconcileAvailableOverrides(PawnKindDefs, DefDatabase<TrainableDef>.AllDefsListForReading);
         _tmpTabRecords.Add(
             new TabRecord(
                 LanguageData.Livestock.ManagerSettings.Default,
@@ -1013,13 +1058,10 @@ internal sealed class ManagerDefaultSettings_Livestock : ManagerDefaultSettings
 
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
         {
-            defaults ??= new();
-            overrides ??= [];
-            defaults.settings = this;
-            foreach (var item in overrides.Values)
-            {
-                item.settings = this;
-            }
+            ReconcileAvailableOverrides(
+                PawnKindDefs,
+                DefDatabase<TrainableDef>.AllDefsListForReading
+            );
         }
     }
 
@@ -1051,6 +1093,10 @@ internal sealed class ManagerDefaultSettings_Livestock : ManagerDefaultSettings
             overrides[pawnKind] = migratedOverride;
         }
 
+        ReconcileAvailableOverrides(
+            PawnKindDefs,
+            DefDatabase<TrainableDef>.AllDefsListForReading
+        );
         return true;
     }
 }
