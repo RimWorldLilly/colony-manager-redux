@@ -1,7 +1,7 @@
-[![RimWorld 1.5](https://img.shields.io/badge/RimWorld-1.5-brightgreen.svg)](http://rimworldgame.com/) [![RimWorld 1.6](https://img.shields.io/badge/RimWorld-1.6-brightgreen.svg)](http://rimworldgame.com/) [![RimWorld 1.7](https://img.shields.io/badge/RimWorld-1.7-brightgreen.svg)](http://rimworldgame.com/) [![Build](https://github.com/ilyvion/colony-manager-redux/actions/workflows/ci.yml/badge.svg)](https://github.com/ilyvion/colony-manager-redux/actions/workflows/ci.yml)
+[![RimWorld 1.7](https://img.shields.io/badge/RimWorld-1.7-brightgreen.svg)](http://rimworldgame.com/) [![Build](https://github.com/RimWorldLilly/colony-manager-redux/actions/workflows/ci.yml/badge.svg)](https://github.com/RimWorldLilly/colony-manager-redux/actions/workflows/ci.yml)
 
 > [!IMPORTANT]  
-> You might be used to downloading people's GitHub mods by using the **Code -> Download ZIP** method, but this won't work on my repos[^badpractice]; I make use of proper releases and you can always find the latest version of the mod for download on the [Releases page](https://github.com/ilyvion/colony-manager-redux/releases/latest).
+> You might be used to downloading people's GitHub mods by using the **Code -> Download ZIP** method, but this won't work on my repos[^badpractice]; I make use of proper releases and you can always find the latest version of the mod for download on the [Releases page](https://github.com/RimWorldLilly/colony-manager-redux/releases/latest).
 
 > [!IMPORTANT]  
 > This mod depends on [ilyvion's Laboratory](https://github.com/ilyvion/ilyvion-laboratory) to work. If you're installing this mod manually (i.e. not from the Steam Workshop), make sure you install it too. Also, whenever this mod requires an update to ilyvion's Laboratory to function properly, I will make sure to announce that in the change notes, so when you update this mod, either also always update ilyvion's Laboratory, to be safe, or track which version you have so you know when to update.
@@ -41,7 +41,7 @@ The mod can be added to a game at any time. Removing the mod should be fine as w
 
 ## For modders
 
-So, you want to add your own manager job/tab to the mod? Awesome! I've written a small set of articles on how to do this on the [Wiki](https://github.com/ilyvion/colony-manager-redux/wiki/Adding-a-custom-manager-feature), and you're also free to come ask me any questions you may have on my [Discord server](https://discord.gg/J9Q78avHgM) and I also hang out in the RimWorld discord.
+So, you want to add your own manager job/tab to the mod? Awesome! I've written a small set of articles on how to do this on the [Wiki](https://github.com/RimWorldLilly/colony-manager-redux/wiki/Adding-a-custom-manager-feature), and you're also free to come ask me any questions you may have on my [Discord server](https://discord.gg/J9Q78avHgM) and I also hang out in the RimWorld discord.
 
 ## Troubleshooting
 
@@ -71,13 +71,13 @@ Colony Manager Redux is part of a family of mods that share build tooling. To bu
 
 The test projects are only built in the Debug configuration, and additionally need [`SmashPhil-DevTools`](https://github.com/ilyvion/SmashPhil-DevTools) checked out at `../Third-Party/DevTools`.
 
-Then build with the .NET SDK (targets `net481` for RimWorld 1.5 and 1.6, `net10.0` for RimWorld 1.7):
+Build this fork for RimWorld 1.7 only with the .NET 10 SDK (`net10.0`):
 
 ```sh
 dotnet build --configuration Release --property RimWorldVersion=1.7 ColonyManagerRedux.sln
 ```
 
-Or use `scripts/build.sh`, which builds and copies the mod's files into your RimWorld `Mods` folder (see `.vscode/build_config.sh` for the target path).
+Or use `scripts/build.sh`, which builds the 1.7 assemblies under `1.7/Assemblies` and copies the mod's files into your RimWorld `Mods` folder (see `.vscode/build_config.sh` for the target path).
 
 ## License
 

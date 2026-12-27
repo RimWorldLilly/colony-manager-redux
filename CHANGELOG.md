@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- This fork now targets RimWorld 1.7 only. Removed 1.5/1.6 entries from About metadata and load folders, and made non-1.7 MSBuild requests fail explicitly.
+
+### Changed
+
 - Changed the package ID to `Lilly.ColonyManagerRedux` for the Lilly mod namespace.
 
 ### Fixed

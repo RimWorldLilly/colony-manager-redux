@@ -16,7 +16,8 @@
             <Private>false</Private>
         </ProjectReference>
         <Reference Include="AnimalGenetics">
-            <HintPath>$(RimWorldSteamWorkshopFolderPath)\2830943477\$(RimWorldVersion)\Assemblies\AnimalGenetics.dll</HintPath>
+            <!-- The dependency does not provide a 1.7 assembly folder; this is its API reference, not a RimWorld target fallback. -->
+            <HintPath>$(RimWorldSteamWorkshopFolderPath)\2830943477\AnimalGenetics.dll</HintPath>
             <CopyLocal>False</CopyLocal>
             <Private>false</Private>
         </Reference>

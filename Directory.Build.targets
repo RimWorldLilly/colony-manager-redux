@@ -1,3 +1,10 @@
 <Project>
     <Import Project="..\rimworld-utils\Common.targets" />
+    <Target
+        Name="ValidateColonyManagerRimWorldVersion"
+        BeforeTargets="Build"
+        Condition="'$(RimWorldVersion)' != '1.7'"
+    >
+        <Error Text="Colony Manager Redux supports RimWorld 1.7 only. Requested RimWorldVersion: $(RimWorldVersion)." />
+    </Target>
 </Project>

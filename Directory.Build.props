@@ -5,6 +5,9 @@
     <Import Project="..\rimworld-utils\Common.props" />
     <PropertyGroup>
         <VersionPrefix>0.29.0</VersionPrefix>
+        <SupportedRimWorldVersions>1.7</SupportedRimWorldVersions>
+        <!-- Third-party assemblies must provide a 1.7 reference unless explicitly pinned to a neutral path. -->
+        <RimWorldFallbackVersion></RimWorldFallbackVersion>
     </PropertyGroup>
     <PropertyGroup>
         <!-- Semicolon-separated key prefixes the generated LanguageData class leaves out -->

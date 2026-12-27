@@ -31,7 +31,7 @@ I intend to keep adding features (and feature requests) and fixing bugs going fo
 The mod can be added to a game at any time. Removing the mod should be fine as well, at least it has been in my own testing. There will be a fairly large list of once-off errors when first loading such a save, however, due to the way Rimworld's save system works.
 
 [h2]For modders[/h2]
-So, you want to add your own manager job/tab to the mod? Awesome! I've written a small set of articles on how to do this on the [url=https://github.com/ilyvion/colony-manager-redux/wiki/Adding-a-custom-manager-feature]Wiki[/url], and you're also free to come ask me any questions you may have on my [url=https://discord.gg/J9Q78avHgM]Discord server[/url] and I also hang out in the RimWorld discord.
+So, you want to add your own manager job/tab to the mod? Awesome! I've written a small set of articles on how to do this on the [url=https://github.com/RimWorldLilly/colony-manager-redux/wiki/Adding-a-custom-manager-feature]Wiki[/url], and you're also free to come ask me any questions you may have on my [url=https://discord.gg/J9Q78avHgM]Discord server[/url] and I also hang out in the RimWorld discord.
 
 [h2]Troubleshooting[/h2]
 
@@ -54,7 +54,7 @@ Parts of this mod were created by, or derived from works created by;
 [/list]
 
 [h1]Source code[/h1]
-Source code can be found on [url=https://github.com/ilyvion/colony-manager-redux/]GitHub[/url]. Report any bugs or feature suggestions/requests on the [url=https://github.com/ilyvion/colony-manager-redux/issues]issue tracker[/url].
+Source code can be found on [url=https://github.com/RimWorldLilly/colony-manager-redux/]GitHub[/url]. Report any bugs or feature suggestions/requests on the [url=https://github.com/RimWorldLilly/colony-manager-redux/issues]issue tracker[/url].
 
 [h1]Like my work?[/h1]
 [url=https://ko-fi.com/ilyvion][img]https://alexanderschroeder.net/files/steam/kofi_brandasset/support_me_on_kofi_beige.png[/img][/url]
