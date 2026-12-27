@@ -183,6 +183,36 @@ internal sealed class ManagerDefaultSettingsLivestockTests
     }
 
     [Test]
+    public static void ReconcileAvailableOverridesRemovesMissingPawnKindsAndTrainingDefs()
+    {
+        var settings = new ManagerDefaultSettings_Livestock();
+        var kept = Copy(settings.defaults);
+        var removed = Copy(settings.defaults);
+        settings.overrides[Kind] = kept;
+        settings.overrides[PawnKindDefOf.Thrumbo] = removed;
+
+        kept.EnabledTrainingTargets.Add(TrainableDefOf.Obedience);
+        kept.EnabledTrainingTargets.Add(TrainableDefOf.Tameness);
+        settings.defaults.EnabledTrainingTargets.Add(TrainableDefOf.Obedience);
+        settings.defaults.EnabledTrainingTargets.Add(TrainableDefOf.Tameness);
+
+        settings._currentLivestockSettingsTab = 0;
+        settings.currentOverrideTab = removed;
+
+        settings.ReconcileAvailableOverrides([Kind], [TrainableDefOf.Obedience]);
+
+        Expect.AreEqual(1, settings.overrides.Count);
+        Expect.ReferencesAreEqual(kept, settings.GetSettingsFor(Kind));
+        Expect.ReferencesAreEqual(settings.defaults, settings.GetSettingsFor(PawnKindDefOf.Thrumbo));
+        Expect.AreEqual(1, kept.EnabledTrainingTargets.Count);
+        Expect.IsTrue(kept.EnabledTrainingTargets.Contains(TrainableDefOf.Obedience));
+        Expect.AreEqual(1, settings.defaults.EnabledTrainingTargets.Count);
+        Expect.IsTrue(settings.defaults.EnabledTrainingTargets.Contains(TrainableDefOf.Obedience));
+        Expect.AreEqual(-1, settings._currentLivestockSettingsTab);
+        Expect.IsNull(settings.currentOverrideTab);
+    }
+
+    [Test]
     public static void RemoveOverrideWithoutAnOverrideIsHarmless()
     {
         var settings = new ManagerDefaultSettings_Livestock();
