@@ -10,9 +10,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Mod-wide Production reserved-stock defaults now use the Lilly Framework mod / hierarchical-category / item picker instead of a long FloatMenu. The same picker supports both global defaults and per-job ingredient overrides.
-
-### Changed
-
 - This fork now targets RimWorld 1.7 only. Removed 1.5/1.6 entries from About metadata and load folders, and made non-1.7 MSBuild requests fail explicitly.
 
 ### Build
