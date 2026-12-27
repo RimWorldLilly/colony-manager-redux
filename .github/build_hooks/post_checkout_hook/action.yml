@@ -2,12 +2,29 @@ runs:
     using: "composite"
     steps:
         - name: Checkout Realistic Orbital Trade Repository
-          uses: actions/checkout@v7
+          uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
           with:
               repository: "ilyvion/realistic-orbital-trade"
               path: "RealisticOrbitalTrade"
+              persist-credentials: false
 
         - name: Move dependencies to parent, where they're expected
           shell: bash
           run: |
               mv RealisticOrbitalTrade ..
+
+        - name: Checkout Lilly Framework reference assembly
+          uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+          with:
+              repository: "RimWorldLilly/Lilly-Framework"
+              ref: main
+              path: "Lilly-Framework"
+              persist-credentials: false
+
+        - name: Verify Lilly Framework reference assembly
+          shell: bash
+          run: |
+              test -f "Lilly-Framework/Assemblies/Lilly.Framework.dll" || {
+                  echo "::error title=Missing Lilly Framework reference::Lilly-Framework/Assemblies/Lilly.Framework.dll is required to compile Colony Manager Redux."
+                  exit 1
+              }
