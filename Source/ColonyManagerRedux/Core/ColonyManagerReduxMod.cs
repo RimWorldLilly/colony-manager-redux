@@ -9,9 +9,6 @@ namespace ColonyManagerRedux;
 /// </summary>
 public partial class ColonyManagerReduxMod
 {
-    // IlyvionMod hides the settings category unless this is enabled.
-    protected override bool HasSettings => true;
-
     partial void Construct()
     {
         _ = PatchAll();
