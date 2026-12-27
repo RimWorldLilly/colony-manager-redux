@@ -12,12 +12,22 @@ namespace ColonyManagerRedux.Tests;
 [TestFixture(TestType.MainMenu)]
 internal sealed class ManagerDefaultSettingsDefReferenceTests
 {
+    private sealed class TestSettings : ManagerDefaultSettings
+    {
+        public override void DoTabContents(Rect rect) { }
+
+        public static void RemoveUnavailableDefsForTest(
+            HashSet<PawnKindDef> saved,
+            IEnumerable<PawnKindDef> available
+        ) => RemoveUnavailableDefs(saved, available);
+    }
+
     [Test]
     public static void RemoveUnavailableDefsDropsMissingAndNullReferences()
     {
         HashSet<PawnKindDef> saved = [PawnKindDefOf.Muffalo, PawnKindDefOf.Thrumbo, null!];
 
-        ManagerDefaultSettings.RemoveUnavailableDefs(saved, [PawnKindDefOf.Muffalo]);
+        TestSettings.RemoveUnavailableDefsForTest(saved, [PawnKindDefOf.Muffalo]);
 
         Expect.AreEqual(1, saved.Count);
         Expect.IsTrue(saved.Contains(PawnKindDefOf.Muffalo));
