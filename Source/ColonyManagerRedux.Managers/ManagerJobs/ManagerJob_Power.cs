@@ -404,14 +404,17 @@ internal sealed class ManagerJob_Power
 
         if (buildingsBefore != buildingsAfter || batteriesBefore != batteriesAfter)
         {
-            jobLog?.AddDetail(
-                LanguageData.Energy.Logs.InventoriedBuildings(
-                    buildingsBefore,
-                    batteriesBefore,
-                    buildingsAfter,
-                    batteriesAfter
-                )
-            );
+            if (jobLog?.IsRecordingDetails == true)
+            {
+                jobLog?.AddDetail(
+                                LanguageData.Energy.Logs.InventoriedBuildings(
+                                    buildingsBefore,
+                                    batteriesBefore,
+                                    buildingsAfter,
+                                    batteriesAfter
+                                )
+                            );
+            }
         }
     }
 
@@ -528,12 +531,15 @@ internal sealed class ManagerJob_Power
             var batteriesPerType = _batteries
                 .Where(cl => cl.Count > 0)
                 .Select(cl => $" - {cl[0].parent.def.LabelCap}: {cl.Count}");
-            jobLog?.AddDetail(
-                LanguageData.Energy.Logs.InventoriedBuildingPerType(
-                    string.Join("\n", tradersPerType),
-                    string.Join("\n", batteriesPerType)
-                )
-            );
+            if (jobLog?.IsRecordingDetails == true)
+            {
+                jobLog?.AddDetail(
+                                LanguageData.Energy.Logs.InventoriedBuildingPerType(
+                                    string.Join("\n", tradersPerType),
+                                    string.Join("\n", batteriesPerType)
+                                )
+                            );
+            }
         }
     }
 

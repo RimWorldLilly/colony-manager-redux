@@ -713,7 +713,10 @@ internal sealed class ManagerJob_Hunting
         {
             if (JobState != ManagerJobState.Completed)
             {
-                jobLog.AddDetail(LanguageData.Logs.JobCompleted);
+                if (jobLog?.IsRecordingDetails == true)
+                {
+                    jobLog.AddDetail(LanguageData.Logs.JobCompleted);
+                }
 
                 data.Value = new HuntingWorkData { Kind = HuntingWorkKind.CleanUp };
             }
@@ -778,9 +781,12 @@ internal sealed class ManagerJob_Hunting
 
         workData.Kind = HuntingWorkKind.AddDesignations;
 
-        jobLog.AddDetail(
-            LanguageData.Logs.CurrentCount(count.Value, TriggerThreshold.TargetCountLabel)
-        );
+        if (jobLog?.IsRecordingDetails == true)
+        {
+            jobLog.AddDetail(
+                        LanguageData.Logs.CurrentCount(count.Value, TriggerThreshold.TargetCountLabel)
+                    );
+        }
 
         // plan unforbidding corpses if allowed
         if (_unforbidCorpses)
@@ -974,15 +980,18 @@ internal sealed class ManagerJob_Hunting
             corpse.SetForbidden(false, false);
             workDone.Value = true;
 
-            jobLog.AddDetail(
-                LanguageData.Hunting.Logs.UnforbidCorpse(
-                    corpse.Label,
-                    yieldAmount,
-                    countAfter,
-                    TriggerThreshold.TargetCountLabel
-                ),
-                corpse
-            );
+            if (jobLog?.IsRecordingDetails == true)
+            {
+                jobLog.AddDetail(
+                                LanguageData.Hunting.Logs.UnforbidCorpse(
+                                    corpse.Label,
+                                    yieldAmount,
+                                    countAfter,
+                                    TriggerThreshold.TargetCountLabel
+                                ),
+                                corpse
+                            );
+            }
 
             i++;
             if (i > 0 && i % operationsPerTick == 0)

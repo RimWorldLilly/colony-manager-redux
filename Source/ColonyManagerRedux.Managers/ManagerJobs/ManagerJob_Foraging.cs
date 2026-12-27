@@ -426,7 +426,10 @@ internal sealed class ManagerJob_Foraging
         {
             if (JobState != ManagerJobState.Completed)
             {
-                jobLog.AddDetail(LanguageData.Logs.JobCompleted);
+                if (jobLog?.IsRecordingDetails == true)
+                {
+                    jobLog.AddDetail(LanguageData.Logs.JobCompleted);
+                }
 
                 data.Value = new ForagingWorkData { Kind = ForagingWorkKind.CleanUp };
             }
@@ -488,9 +491,12 @@ internal sealed class ManagerJob_Foraging
 
         workData.Kind = ForagingWorkKind.AddDesignations;
 
-        jobLog.AddDetail(
-            LanguageData.Logs.CurrentCount(count.Value, TriggerThreshold.TargetCountLabel)
-        );
+        if (jobLog?.IsRecordingDetails == true)
+        {
+            jobLog.AddDetail(
+                        LanguageData.Logs.CurrentCount(count.Value, TriggerThreshold.TargetCountLabel)
+                    );
+        }
 
         yield return PlanAddDesignationsCore(
                 jobLog,

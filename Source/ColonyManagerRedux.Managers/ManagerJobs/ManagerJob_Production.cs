@@ -1775,12 +1775,15 @@ internal sealed class ManagerJob_Production
         var triggerActive = IsTriggerActive() && reserveCappedIterations > 0;
         JobState = triggerActive ? ManagerJobState.Active : ManagerJobState.Completed;
 
-        jobLog.AddDetail(
-            LanguageData.Production.Logs.CurrentCount(
-                TriggerThreshold.GetCurrentCount(),
-                TriggerThreshold.TargetCountLabel
-            )
-        );
+        if (jobLog?.IsRecordingDetails == true)
+        {
+            jobLog.AddDetail(
+                        LanguageData.Production.Logs.CurrentCount(
+                            TriggerThreshold.GetCurrentCount(),
+                            TriggerThreshold.TargetCountLabel
+                        )
+                    );
+        }
 
         // Without a threshold there is no shortfall to schedule, so bills run forever, unless a
         // reserve limits how many iterations may run.
@@ -1919,9 +1922,12 @@ internal sealed class ManagerJob_Production
             bill.repeatMode = BillRepeatModeDefOf.Forever;
             workDone.Value = true;
 
-            jobLog.AddDetail(
-                LanguageData.Production.Logs.BillAdded(Recipe!.LabelCap, workTable.LabelCap)
-            );
+            if (jobLog?.IsRecordingDetails == true)
+            {
+                jobLog.AddDetail(
+                                LanguageData.Production.Logs.BillAdded(Recipe!.LabelCap, workTable.LabelCap)
+                            );
+            }
 
             yield return new ResumeAfterTicks(ticksBetweenOperations);
         }
@@ -1942,9 +1948,12 @@ internal sealed class ManagerJob_Production
             bill.repeatCount = repeatCount;
             workDone.Value = true;
 
-            jobLog.AddDetail(
-                LanguageData.Production.Logs.BillAdded(Recipe!.LabelCap, workTable.LabelCap)
-            );
+            if (jobLog?.IsRecordingDetails == true)
+            {
+                jobLog.AddDetail(
+                                LanguageData.Production.Logs.BillAdded(Recipe!.LabelCap, workTable.LabelCap)
+                            );
+            }
 
             yield return new ResumeAfterTicks(ticksBetweenOperations);
         }
@@ -2067,6 +2076,9 @@ internal sealed class ManagerJob_Production
         var text = extra is { } value
             ? fullKey.Translate(bill.recipe.LabelCap, table?.LabelCap ?? "", value)
             : fullKey.Translate(bill.recipe.LabelCap, table?.LabelCap ?? "");
-        jobLog.AddDetail(text, table ?? LocalTargetInfo.Invalid);
+        if (jobLog?.IsRecordingDetails == true)
+        {
+            jobLog.AddDetail(text, table ?? LocalTargetInfo.Invalid);
+        }
     }
 }

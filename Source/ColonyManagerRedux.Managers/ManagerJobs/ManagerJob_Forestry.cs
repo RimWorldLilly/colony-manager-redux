@@ -557,7 +557,10 @@ internal sealed class ManagerJob_Forestry
         {
             if (JobState != ManagerJobState.Completed)
             {
-                jobLog.AddDetail(LanguageData.Logs.JobCompleted);
+                if (jobLog?.IsRecordingDetails == true)
+                {
+                    jobLog.AddDetail(LanguageData.Logs.JobCompleted);
+                }
 
                 data.Value = new ForestryWorkData { Kind = ForestryWorkKind.CleanUp };
             }
@@ -643,9 +646,12 @@ internal sealed class ManagerJob_Forestry
 
         data.Kind = ForestryWorkKind.AddDesignations;
 
-        jobLog.AddDetail(
-            LanguageData.Logs.CurrentCount(count.Value, TriggerThreshold.TargetCountLabel)
-        );
+        if (jobLog?.IsRecordingDetails == true)
+        {
+            jobLog.AddDetail(
+                        LanguageData.Logs.CurrentCount(count.Value, TriggerThreshold.TargetCountLabel)
+                    );
+        }
 
         yield return PlanAddDesignations(jobLog, keptDesignations.Count, count, data)
             .ResumeWhenOtherCoroutineSucceeds();
@@ -764,9 +770,12 @@ internal sealed class ManagerJob_Forestry
 
         if (!designationsPlanned)
         {
-            jobLog.AddDetail(
-                LanguageData.Logs.NoValidTargets(LanguageData.Foraging.Logs.Plants, Def.label)
-            );
+            if (jobLog?.IsRecordingDetails == true)
+            {
+                jobLog.AddDetail(
+                                LanguageData.Logs.NoValidTargets(LanguageData.Foraging.Logs.Plants, Def.label)
+                            );
+            }
         }
     }
 
@@ -874,15 +883,18 @@ internal sealed class ManagerJob_Forestry
             }
 
             designationManager.AddDesignation(new Designation(plant, DesignationDefOf.CutPlant));
-            jobLog.AddDetail(
-                LanguageData.Forestry.Logs.AddClearingDesignation(
-                    DesignationDefOf.CutPlant.ActionText(),
-                    LanguageData.Foraging.Logs.Plant,
-                    plant.Label,
-                    area.Label
-                ),
-                plant
-            );
+            if (jobLog?.IsRecordingDetails == true)
+            {
+                jobLog.AddDetail(
+                                LanguageData.Forestry.Logs.AddClearingDesignation(
+                                    DesignationDefOf.CutPlant.ActionText(),
+                                    LanguageData.Foraging.Logs.Plant,
+                                    plant.Label,
+                                    area.Label
+                                ),
+                                plant
+                            );
+            }
             workDone.Value = true;
 
             i++;

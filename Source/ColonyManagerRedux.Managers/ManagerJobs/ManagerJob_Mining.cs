@@ -759,13 +759,16 @@ internal sealed class ManagerJob_Mining
 
         if (addedMineCount > 0 || addedDeconstructCount > 0 || addedHaulCount > 0)
         {
-            jobLog?.AddDetail(
-                LanguageData.Mining.Logs.AddRelevantGameDesignations(
-                    addedMineCount,
-                    addedDeconstructCount,
-                    addedHaulCount
-                )
-            );
+            if (jobLog?.IsRecordingDetails == true)
+            {
+                jobLog?.AddDetail(
+                                LanguageData.Mining.Logs.AddRelevantGameDesignations(
+                                    addedMineCount,
+                                    addedDeconstructCount,
+                                    addedHaulCount
+                                )
+                            );
+            }
         }
     }
 
@@ -796,13 +799,16 @@ internal sealed class ManagerJob_Mining
         var newCount = _designations.Count;
         if (originalCount != newCount)
         {
-            jobLog?.AddDetail(
-                LanguageData.Logs.CleanJobCompletedDesignations(
-                    originalCount - newCount,
-                    originalCount,
-                    newCount
-                )
-            );
+            if (jobLog?.IsRecordingDetails == true)
+            {
+                jobLog?.AddDetail(
+                                LanguageData.Logs.CleanJobCompletedDesignations(
+                                    originalCount - newCount,
+                                    originalCount,
+                                    newCount
+                                )
+                            );
+            }
         }
 
         if (ControlDeepDrills)
@@ -1655,7 +1661,10 @@ internal sealed class ManagerJob_Mining
             var inactivePhase = DecideInactivePhase(JobState, ControlDeepDrills);
             if (inactivePhase == InactivePhase.Complete)
             {
-                jobLog.AddDetail(LanguageData.Logs.JobCompleted);
+                if (jobLog?.IsRecordingDetails == true)
+                {
+                    jobLog.AddDetail(LanguageData.Logs.JobCompleted);
+                }
 
                 data.Value = new MiningWorkData { Kind = MiningWorkKind.CleanUpAndDisableDrills };
             }
@@ -1750,16 +1759,22 @@ internal sealed class ManagerJob_Mining
 
         if (activePhase == ActivePhase.AddCannotAddMore)
         {
-            jobLog.AddDetail(
-                LanguageData.Logs.CantAddMoreDesignations(LanguageData.Mining.Logs.Rocks, Def.label)
-            );
+            if (jobLog?.IsRecordingDetails == true)
+            {
+                jobLog.AddDetail(
+                                LanguageData.Logs.CantAddMoreDesignations(LanguageData.Mining.Logs.Rocks, Def.label)
+                            );
+            }
             data.Value = workData;
             yield break;
         }
 
-        jobLog.AddDetail(
-            LanguageData.Logs.CurrentCount(count.Value, TriggerThreshold.TargetCountLabel)
-        );
+        if (jobLog?.IsRecordingDetails == true)
+        {
+            jobLog.AddDetail(
+                        LanguageData.Logs.CurrentCount(count.Value, TriggerThreshold.TargetCountLabel)
+                    );
+        }
 
         yield return new ResumeAfterTicks(ticksBetweenOperations);
 
@@ -1814,12 +1829,15 @@ internal sealed class ManagerJob_Mining
                 )
             )
             {
-                jobLog.AddDetail(
-                    LanguageData.Logs.CantAddMoreDesignations(
-                        LanguageData.Mining.Logs.Rocks,
-                        Def.label
-                    )
-                );
+                if (jobLog?.IsRecordingDetails == true)
+                {
+                    jobLog.AddDetail(
+                                        LanguageData.Logs.CantAddMoreDesignations(
+                                            LanguageData.Mining.Logs.Rocks,
+                                            Def.label
+                                        )
+                                    );
+                }
                 break;
             }
         }
@@ -1866,10 +1884,13 @@ internal sealed class ManagerJob_Mining
                 ColonyManagerReduxMod.Instance.LogVerboseMessage(() =>
                     $"Skipping deep drill {building.Label} - forbidden"
                 );
-                jobLog?.AddDetail(
-                    LanguageData.Mining.Logs.SkipForbiddenDeepDrill(resDef.label),
-                    building
-                );
+                if (jobLog?.IsRecordingDetails == true)
+                {
+                    jobLog?.AddDetail(
+                                        LanguageData.Mining.Logs.SkipForbiddenDeepDrill(resDef.label),
+                                        building
+                                    );
+                }
                 continue;
             }
 
@@ -2076,12 +2097,15 @@ internal sealed class ManagerJob_Mining
             && data.HaulDesignationsToRemove.Count == 0
         )
         {
-            jobLog.AddDetail(
-                LanguageData.Keys.Logs.TargetsAlreadySatisfied.Translate(
-                    LanguageData.Mining.Logs.Rocks,
-                    Def.label
-                )
-            );
+            if (jobLog?.IsRecordingDetails == true)
+            {
+                jobLog.AddDetail(
+                                LanguageData.Keys.Logs.TargetsAlreadySatisfied.Translate(
+                                    LanguageData.Mining.Logs.Rocks,
+                                    Def.label
+                                )
+                            );
+            }
         }
     }
 
@@ -2212,12 +2236,15 @@ internal sealed class ManagerJob_Mining
         }
         if (skippedAncientDangerTargets.Count > 0)
         {
-            jobLog.AddDetail(
-                LanguageData.Mining.Logs.SkippedAncientDangerBuildings(
-                    skippedAncientDangerTargets.Count
-                ),
-                skippedAncientDangerTargets
-            );
+            if (jobLog?.IsRecordingDetails == true)
+            {
+                jobLog.AddDetail(
+                                LanguageData.Mining.Logs.SkippedAncientDangerBuildings(
+                                    skippedAncientDangerTargets.Count
+                                ),
+                                skippedAncientDangerTargets
+                            );
+            }
         }
     }
 
@@ -2357,15 +2384,18 @@ internal sealed class ManagerJob_Mining
             FlickUtility.UpdateFlickDesignation(flickable.parent);
             if (isNewFlick && flickable.WantsFlick())
             {
-                jobLog?.AddDetail(
-                    LanguageData.Mining.Logs.FlickedDeepDrill(
-                        resDef.label,
-                        (
-                            (string)(data.ShouldEnableDrills ? "On" : "Off").Translate()
-                        ).UncapitalizeFirst()
-                    ),
-                    flickable.parent
-                );
+                if (jobLog?.IsRecordingDetails == true)
+                {
+                    jobLog?.AddDetail(
+                                        LanguageData.Mining.Logs.FlickedDeepDrill(
+                                            resDef.label,
+                                            (
+                                                (string)(data.ShouldEnableDrills ? "On" : "Off").Translate()
+                                            ).UncapitalizeFirst()
+                                        ),
+                                        flickable.parent
+                                    );
+                }
                 if (data.ShouldEnableDrills)
                 {
                     if (workDone != null)
@@ -2422,17 +2452,20 @@ internal sealed class ManagerJob_Mining
             // the designation is still cleaned up above, but there's nothing to report.
             if (!mineable.DestroyedOrNull())
             {
-                jobLog.AddDetail(
-                    LanguageData.Logs.RemoveDesignation(
-                        DesignationDefOf.Mine.ActionText(),
-                        LanguageData.Mining.Logs.Rock,
-                        mineable.Label,
-                        yieldAmount,
-                        countAfter,
-                        TriggerThreshold.TargetLabel
-                    ),
-                    mineable
-                );
+                if (jobLog?.IsRecordingDetails == true)
+                {
+                    jobLog.AddDetail(
+                                        LanguageData.Logs.RemoveDesignation(
+                                            DesignationDefOf.Mine.ActionText(),
+                                            LanguageData.Mining.Logs.Rock,
+                                            mineable.Label,
+                                            yieldAmount,
+                                            countAfter,
+                                            TriggerThreshold.TargetLabel
+                                        ),
+                                        mineable
+                                    );
+                }
                 workDone.Value = true;
             }
             designationCounter++;
@@ -2456,17 +2489,20 @@ internal sealed class ManagerJob_Mining
 
             if (!building.DestroyedOrNull())
             {
-                jobLog.AddDetail(
-                    LanguageData.Logs.RemoveDesignation(
-                        DesignationDefOf.Deconstruct.ActionText(),
-                        LanguageData.Mining.Logs.Building,
-                        building.Label,
-                        yieldAmount,
-                        countAfter,
-                        TriggerThreshold.TargetLabel
-                    ),
-                    building
-                );
+                if (jobLog?.IsRecordingDetails == true)
+                {
+                    jobLog.AddDetail(
+                                        LanguageData.Logs.RemoveDesignation(
+                                            DesignationDefOf.Deconstruct.ActionText(),
+                                            LanguageData.Mining.Logs.Building,
+                                            building.Label,
+                                            yieldAmount,
+                                            countAfter,
+                                            TriggerThreshold.TargetLabel
+                                        ),
+                                        building
+                                    );
+                }
                 workDone.Value = true;
             }
             designationCounter++;
@@ -2490,17 +2526,20 @@ internal sealed class ManagerJob_Mining
 
             if (!chunk.DestroyedOrNull())
             {
-                jobLog.AddDetail(
-                    LanguageData.Logs.RemoveDesignation(
-                        DesignationDefOf.Haul.ActionText(),
-                        LanguageData.Mining.Logs.Chunk,
-                        chunk.Label,
-                        yieldAmount,
-                        countAfter,
-                        TriggerThreshold.TargetLabel
-                    ),
-                    chunk
-                );
+                if (jobLog?.IsRecordingDetails == true)
+                {
+                    jobLog.AddDetail(
+                                        LanguageData.Logs.RemoveDesignation(
+                                            DesignationDefOf.Haul.ActionText(),
+                                            LanguageData.Mining.Logs.Chunk,
+                                            chunk.Label,
+                                            yieldAmount,
+                                            countAfter,
+                                            TriggerThreshold.TargetLabel
+                                        ),
+                                        chunk
+                                    );
+                }
                 workDone.Value = true;
             }
             designationCounter++;
@@ -2551,17 +2590,20 @@ internal sealed class ManagerJob_Mining
                     ? (DesignationDefOf.Deconstruct.ActionText(), LanguageData.Mining.Logs.Building)
                 : (DesignationDefOf.Mine.ActionText(), LanguageData.Mining.Logs.Rock);
 
-            jobLog.AddDetail(
-                LanguageData.Logs.AddDesignation(
-                    actionText,
-                    itemLabel,
-                    target.Label,
-                    amount,
-                    countAfter,
-                    TriggerThreshold.TargetLabel
-                ),
-                target
-            );
+            if (jobLog?.IsRecordingDetails == true)
+            {
+                jobLog.AddDetail(
+                                LanguageData.Logs.AddDesignation(
+                                    actionText,
+                                    itemLabel,
+                                    target.Label,
+                                    amount,
+                                    countAfter,
+                                    TriggerThreshold.TargetLabel
+                                ),
+                                target
+                            );
+            }
         }
     }
 

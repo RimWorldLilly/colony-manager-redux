@@ -884,14 +884,17 @@ internal sealed partial class ManagerJob_Livestock
             )
             {
                 animal.playerSettings.Master = master;
-                jobLog.AddDetail(
-                    LanguageData.Livestock.Logs.AssigningMasterOf(
-                        master?.Label ?? LanguageData.Livestock.Logs.Nobody,
-                        animal.Label
-                    ),
-                    animal,
-                    master
-                );
+                if (jobLog?.IsRecordingDetails == true)
+                {
+                    jobLog.AddDetail(
+                                        LanguageData.Livestock.Logs.AssigningMasterOf(
+                                            master?.Label ?? LanguageData.Livestock.Logs.Nobody,
+                                            animal.Label
+                                        ),
+                                        animal,
+                                        master
+                                    );
+                }
                 workDone.Value = true;
             }
 
@@ -913,28 +916,34 @@ internal sealed partial class ManagerJob_Livestock
                 if (animal.playerSettings.followDrafted != drafted)
                 {
                     animal.playerSettings.followDrafted = drafted;
-                    jobLog.AddDetail(
-                        LanguageData.Livestock.Logs.SetFollow(
-                            animal.Label,
-                            drafted ? "" : LanguageData.Livestock.Logs.Not,
-                            LanguageData.Livestock.Logs.Drafted
-                        ),
-                        animal
-                    );
+                    if (jobLog?.IsRecordingDetails == true)
+                    {
+                        jobLog.AddDetail(
+                                                LanguageData.Livestock.Logs.SetFollow(
+                                                    animal.Label,
+                                                    drafted ? "" : LanguageData.Livestock.Logs.Not,
+                                                    LanguageData.Livestock.Logs.Drafted
+                                                ),
+                                                animal
+                                            );
+                    }
                     workDone.Value = true;
                 }
 
                 if (animal.playerSettings.followFieldwork != fieldwork)
                 {
                     animal.playerSettings.followFieldwork = fieldwork;
-                    jobLog.AddDetail(
-                        LanguageData.Livestock.Logs.SetFollow(
-                            animal.Label,
-                            fieldwork ? "" : LanguageData.Livestock.Logs.Not,
-                            LanguageData.Livestock.Logs.FieldWork
-                        ),
-                        animal
-                    );
+                    if (jobLog?.IsRecordingDetails == true)
+                    {
+                        jobLog.AddDetail(
+                                                LanguageData.Livestock.Logs.SetFollow(
+                                                    animal.Label,
+                                                    fieldwork ? "" : LanguageData.Livestock.Logs.Not,
+                                                    LanguageData.Livestock.Logs.FieldWork
+                                                ),
+                                                animal
+                                            );
+                    }
                     workDone.Value = true;
                 }
             }
@@ -1449,10 +1458,13 @@ internal sealed partial class ManagerJob_Livestock
         }
         if (addedCount > 0)
         {
-            jobLog.AddDetail(
-                LanguageData.Logs.AddRelevantGameDesignations(addedCount, Def.label),
-                newTargets
-            );
+            if (jobLog?.IsRecordingDetails == true)
+            {
+                jobLog.AddDetail(
+                                LanguageData.Logs.AddRelevantGameDesignations(addedCount, Def.label),
+                                newTargets
+                            );
+            }
         }
     }
 
@@ -1651,14 +1663,17 @@ internal sealed partial class ManagerJob_Livestock
             if (IsStillOurs(animal) && animal.training.GetWanted(def) != wanted)
             {
                 animal.training.SetWanted(def, wanted);
-                jobLog.AddDetail(
-                    (
-                        wanted
-                            ? LanguageData.Keys.Livestock.Logs.AddTraining
-                            : LanguageData.Keys.Livestock.Logs.RemoveTraining
-                    ).Translate(def.label, animal.Label),
-                    animal
-                );
+                if (jobLog?.IsRecordingDetails == true)
+                {
+                    jobLog.AddDetail(
+                                        (
+                                            wanted
+                                                ? LanguageData.Keys.Livestock.Logs.AddTraining
+                                                : LanguageData.Keys.Livestock.Logs.RemoveTraining
+                                        ).Translate(def.label, animal.Label),
+                                        animal
+                                    );
+                }
                 workDone.Value = true;
             }
 
@@ -1861,7 +1876,10 @@ internal sealed partial class ManagerJob_Livestock
                 {
                     animal.playerSettings.AreaRestrictionInPawnCurrentMap = area;
                     workDone.Value |= changed;
-                    jobLog.AddDetail(BuildAreaLogMessage(reason, animal, area), animal);
+                    if (jobLog?.IsRecordingDetails == true)
+                    {
+                        jobLog.AddDetail(BuildAreaLogMessage(reason, animal, area), animal);
+                    }
                 }
             }
 
@@ -2022,14 +2040,17 @@ internal sealed partial class ManagerJob_Livestock
             storedMeatBelowTarget = !MeatThreshold.DoesCountMeetTarget(storedMeat + meatInCorpses);
             meatCount = storedMeat + meatInCorpses + meatInDesignations;
 
-            jobLog.AddDetail(
-                LanguageData.Livestock.Logs.MeatCount(
-                    storedMeat,
-                    meatInCorpses,
-                    meatInDesignations,
-                    MeatThreshold.TargetLabel
-                )
-            );
+            if (jobLog?.IsRecordingDetails == true)
+            {
+                jobLog.AddDetail(
+                                LanguageData.Livestock.Logs.MeatCount(
+                                    storedMeat,
+                                    meatInCorpses,
+                                    meatInDesignations,
+                                    MeatThreshold.TargetLabel
+                                )
+                            );
+            }
         }
 
         foreach (var ageSex in Utilities_Livestock.AgeSexArray)
@@ -2052,20 +2073,23 @@ internal sealed partial class ManagerJob_Livestock
                 CullingStopBound(target, minimum, meatMode, storedMeatBelowTarget)
             );
 
-            jobLog.AddDetail(
-                LanguageData.Livestock.Logs.CurrentCountCulling(
-                    $"ColonyManagerRedux.Livestock.Logs.{cullingAction.TranslationKey}".Translate(),
-                    TriggerPawnKind.pawnKind.label,
-                    ageSex.GetLabel(true),
-                    animalCount,
-                    target,
-                    alreadyCulling,
-                    $"ColonyManagerRedux.Livestock.Logs.{cullingAction.TranslationKey}.Action".Translate(),
-                    targetDifference < 0
-                        ? LanguageData.Livestock.Logs.TooFew(-targetDifference)
-                        : LanguageData.Livestock.Logs.TooMany(targetDifference)
-                )
-            );
+            if (jobLog?.IsRecordingDetails == true)
+            {
+                jobLog.AddDetail(
+                                LanguageData.Livestock.Logs.CurrentCountCulling(
+                                    $"ColonyManagerRedux.Livestock.Logs.{cullingAction.TranslationKey}".Translate(),
+                                    TriggerPawnKind.pawnKind.label,
+                                    ageSex.GetLabel(true),
+                                    animalCount,
+                                    target,
+                                    alreadyCulling,
+                                    $"ColonyManagerRedux.Livestock.Logs.{cullingAction.TranslationKey}.Action".Translate(),
+                                    targetDifference < 0
+                                        ? LanguageData.Livestock.Logs.TooFew(-targetDifference)
+                                        : LanguageData.Livestock.Logs.TooMany(targetDifference)
+                                )
+                            );
+            }
 
             if (
                 ShouldCullAnother(
@@ -2201,13 +2225,16 @@ internal sealed partial class ManagerJob_Livestock
             )
             {
                 _ = RemoveDesignationOn(animal, designation.def);
-                jobLog.AddDetail(
-                    LanguageData.Livestock.Logs.RemoveOutdatedDesignation(
-                        DesignationCullingAction.ActionTextFor(designation.def),
-                        animal.Label
-                    ),
-                    animal
-                );
+                if (jobLog?.IsRecordingDetails == true)
+                {
+                    jobLog.AddDetail(
+                                        LanguageData.Livestock.Logs.RemoveOutdatedDesignation(
+                                            DesignationCullingAction.ActionTextFor(designation.def),
+                                            animal.Label
+                                        ),
+                                        animal
+                                    );
+                }
                 workDone.Value = true;
             }
 
@@ -2225,13 +2252,16 @@ internal sealed partial class ManagerJob_Livestock
             {
                 var animal = bill.GiverPawn;
                 RemoveSterilizeBill(bill);
-                jobLog.AddDetail(
-                    LanguageData.Livestock.Logs.RemoveOutdatedDesignation(
-                        bill.recipe.label,
-                        animal.Label
-                    ),
-                    animal
-                );
+                if (jobLog?.IsRecordingDetails == true)
+                {
+                    jobLog.AddDetail(
+                                        LanguageData.Livestock.Logs.RemoveOutdatedDesignation(
+                                            bill.recipe.label,
+                                            animal.Label
+                                        ),
+                                        animal
+                                    );
+                }
                 workDone.Value = true;
             }
 
@@ -2270,13 +2300,16 @@ internal sealed partial class ManagerJob_Livestock
             )
             {
                 _ = RemoveDesignationOn(animal, designation.def);
-                jobLog.AddDetail(
-                    LanguageData.Livestock.Logs.RemoveOutdatedTamingDesignation(
-                        designation.def.ActionText(),
-                        animal.Label
-                    ),
-                    animal
-                );
+                if (jobLog?.IsRecordingDetails == true)
+                {
+                    jobLog.AddDetail(
+                                        LanguageData.Livestock.Logs.RemoveOutdatedTamingDesignation(
+                                            designation.def.ActionText(),
+                                            animal.Label
+                                        ),
+                                        animal
+                                    );
+                }
                 workDone.Value = true;
             }
 
@@ -2319,16 +2352,19 @@ internal sealed partial class ManagerJob_Livestock
             )
             {
                 cullingAction.Cull(animal);
-                jobLog.AddDetail(
-                    LanguageData.Livestock.Logs.AddDesignation(
-                        cullingAction.ActionText,
-                        animal.Label,
-                        ageSex.GetLabel(),
-                        animalCountAfter,
-                        target
-                    ),
-                    animal
-                );
+                if (jobLog?.IsRecordingDetails == true)
+                {
+                    jobLog.AddDetail(
+                                        LanguageData.Livestock.Logs.AddDesignation(
+                                            cullingAction.ActionText,
+                                            animal.Label,
+                                            ageSex.GetLabel(),
+                                            animalCountAfter,
+                                            target
+                                        ),
+                                        animal
+                                    );
+                }
                 workDone.Value = true;
             }
 
@@ -2347,16 +2383,19 @@ internal sealed partial class ManagerJob_Livestock
         {
             if (!animal.DestroyedOrNull() && cullingAction.StopCulling(animal))
             {
-                jobLog.AddDetail(
-                    LanguageData.Livestock.Logs.RemoveDesignation(
-                        cullingAction.ActionText,
-                        animal.Label,
-                        ageSex.GetLabel(),
-                        animalCountAfter,
-                        target
-                    ),
-                    animal
-                );
+                if (jobLog?.IsRecordingDetails == true)
+                {
+                    jobLog.AddDetail(
+                                        LanguageData.Livestock.Logs.RemoveDesignation(
+                                            cullingAction.ActionText,
+                                            animal.Label,
+                                            ageSex.GetLabel(),
+                                            animalCountAfter,
+                                            target
+                                        ),
+                                        animal
+                                    );
+                }
                 workDone.Value = true;
             }
 
@@ -2402,27 +2441,33 @@ internal sealed partial class ManagerJob_Livestock
 
             if (!TamePastTargets)
             {
-                jobLog.AddDetail(
-                    LanguageData.Livestock.Logs.CurrentCountTame(
-                        TriggerPawnKind.pawnKind.label,
-                        ageSex.GetLabel(true),
-                        animalCount,
-                        target,
-                        alreadyTaming,
-                        targetDifference > 0
-                            ? LanguageData.Livestock.Logs.TooFew(targetDifference)
-                            : LanguageData.Livestock.Logs.TooMany(-targetDifference)
-                    )
-                );
+                if (jobLog?.IsRecordingDetails == true)
+                {
+                    jobLog.AddDetail(
+                                        LanguageData.Livestock.Logs.CurrentCountTame(
+                                            TriggerPawnKind.pawnKind.label,
+                                            ageSex.GetLabel(true),
+                                            animalCount,
+                                            target,
+                                            alreadyTaming,
+                                            targetDifference > 0
+                                                ? LanguageData.Livestock.Logs.TooFew(targetDifference)
+                                                : LanguageData.Livestock.Logs.TooMany(-targetDifference)
+                                        )
+                                    );
+                }
             }
             else
             {
-                jobLog.AddDetail(
-                    LanguageData.Livestock.Logs.TamePastTargets(
-                        LanguageData.Livestock.TamePastTargets.Self,
-                        ageSex.GetLabel(true)
-                    )
-                );
+                if (jobLog?.IsRecordingDetails == true)
+                {
+                    jobLog.AddDetail(
+                                        LanguageData.Livestock.Logs.TamePastTargets(
+                                            LanguageData.Livestock.TamePastTargets.Self,
+                                            ageSex.GetLabel(true)
+                                        )
+                                    );
+                }
             }
 
             if (targetDifference > 0 || TamePastTargets)
@@ -2515,16 +2560,19 @@ internal sealed partial class ManagerJob_Livestock
             )
             {
                 AddDesignation(new(animal, DesignationDefOf.Tame));
-                jobLog.AddDetail(
-                    LanguageData.Livestock.Logs.AddDesignation(
-                        DesignationDefOf.Tame.ActionText(),
-                        ageSex.GetLabel(),
-                        animal.Label,
-                        animalCountAfter,
-                        target
-                    ),
-                    animal
-                );
+                if (jobLog?.IsRecordingDetails == true)
+                {
+                    jobLog.AddDetail(
+                                        LanguageData.Livestock.Logs.AddDesignation(
+                                            DesignationDefOf.Tame.ActionText(),
+                                            ageSex.GetLabel(),
+                                            animal.Label,
+                                            animalCountAfter,
+                                            target
+                                        ),
+                                        animal
+                                    );
+                }
                 workDone.Value = true;
             }
 
@@ -2543,16 +2591,19 @@ internal sealed partial class ManagerJob_Livestock
         {
             if (!animal.DestroyedOrNull() && RemoveDesignationOn(animal, DesignationDefOf.Tame))
             {
-                jobLog.AddDetail(
-                    LanguageData.Livestock.Logs.RemoveDesignation(
-                        DesignationDefOf.Tame.ActionText(),
-                        ageSex.GetLabel(),
-                        animal.Label,
-                        animalCountAfter,
-                        target
-                    ),
-                    animal
-                );
+                if (jobLog?.IsRecordingDetails == true)
+                {
+                    jobLog.AddDetail(
+                                        LanguageData.Livestock.Logs.RemoveDesignation(
+                                            DesignationDefOf.Tame.ActionText(),
+                                            ageSex.GetLabel(),
+                                            animal.Label,
+                                            animalCountAfter,
+                                            target
+                                        ),
+                                        animal
+                                    );
+                }
                 workDone.Value = true;
             }
 
