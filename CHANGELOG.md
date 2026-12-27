@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Changed the package ID to `Lilly.ColonyManagerRedux` for the Lilly mod namespace.
+
+### Fixed
+
+- Job Defaults now prune target definitions removed with disabled mods, including animal, plant, mineral and building entries. Livestock also removes obsolete animal overrides and training targets, and resets a stale selected override before drawing the settings panel.
+
 ### Dependencies
 
 - ilyvion's Laboratory: v0.35.0
