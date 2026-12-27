@@ -430,8 +430,15 @@ internal sealed class ManagerJob_Mining
         .Seed(s => s.DefaultCheckRoomDivision, (j, v) => j.CheckRoomDivision = v)
         .Seed(s => s.DefaultMineThickRoofs, (j, v) => j.MineThickRoofs = v)
         .Seed(s => s.DefaultTaskPriorityOrder, (j, v) => j.TaskPriorityOrder = [.. v])
-        .Seed(s => s.DefaultNoThreshold, (j, v) =>
-            j.TriggerThreshold.Op = v ? Trigger_Threshold.Ops.NoThreshold : j.TriggerThreshold.DefaultOp
+        .Seed(
+            s => s.DefaultNoThreshold,
+            (j, v) =>
+            {
+                if (v)
+                {
+                    j.TriggerThreshold.Op = Trigger_Threshold.Ops.NoThreshold;
+                }
+            }
         )
         .Custom(s => s.DefaultAllowedMinerals)
         .Custom(s => s.DefaultAllowedBuildings)

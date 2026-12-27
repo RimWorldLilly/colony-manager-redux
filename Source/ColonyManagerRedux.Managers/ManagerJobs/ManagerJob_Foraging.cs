@@ -197,8 +197,15 @@ internal sealed class ManagerJob_Foraging
     > DefaultSeeds = new DefaultSeeds<ManagerDefaultSettings_Foraging, ManagerJob_Foraging>()
         .Seed(s => s.DefaultSyncFilterAndAllowed, (j, v) => j.SyncFilterAndAllowed = v)
         .Seed(s => s.DefaultForceFullyMature, (j, v) => j.ForceFullyMature = v)
-        .Seed(s => s.DefaultNoThreshold, (j, v) =>
-            j.TriggerThreshold.Op = v ? Trigger_Threshold.Ops.NoThreshold : j.TriggerThreshold.DefaultOp
+        .Seed(
+            s => s.DefaultNoThreshold,
+            (j, v) =>
+            {
+                if (v)
+                {
+                    j.TriggerThreshold.Op = Trigger_Threshold.Ops.NoThreshold;
+                }
+            }
         )
         .Custom(s => s.DefaultAllowedPlants)
         .Custom(s => s.DefaultInvertTargetFilter)

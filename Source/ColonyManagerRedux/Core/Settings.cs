@@ -38,6 +38,8 @@ public class Settings : ModSettings
     }
 
     private int _defaultTargetCount = 500;
+    private string _defaultTargetCountInput = "";
+    private bool _defaultNoThreshold;
 
     /// <summary>
     /// Gets the default target count for thresholds.
@@ -45,7 +47,16 @@ public class Settings : ModSettings
     public int DefaultTargetCount
     {
         get => _defaultTargetCount;
-        internal set => _defaultTargetCount = value;
+        internal set => _defaultTargetCount = Math.Max(0, value);
+    }
+
+    /// <summary>
+    /// Gets whether newly created jobs should start without a count threshold.
+    /// </summary>
+    public bool DefaultNoThreshold
+    {
+        get => _defaultNoThreshold;
+        internal set => _defaultNoThreshold = value;
     }
 
     private bool _defaultCountAllOnMap;
@@ -1068,14 +1079,81 @@ public class Settings : ModSettings
     {
         var start = pos;
 
-        DrawIntSliderConfig(
-            DefaultTargetCount,
-            v => DefaultTargetCount = v,
+        const float targetCountFieldWidth = 96f;
+        var targetCountSliderRect = new Rect(
+            pos.x + Margin,
+            pos.y + (2 * Margin),
+            width - (2 * Margin) - targetCountFieldWidth - Margin,
+            SliderHeight
+        );
+        var targetCountFieldRect = new Rect(
+            targetCountSliderRect.xMax + Margin,
+            targetCountSliderRect.y,
+            targetCountFieldWidth,
+            SliderHeight
+        );
+        var displayedTargetCount = Math.Min(DefaultTargetCount, DefaultMaxUpperThreshold);
+        var sliderValue = Widgets.HorizontalSlider(
+            targetCountSliderRect,
+            displayedTargetCount,
+            0,
             DefaultMaxUpperThreshold,
+            label: " ",
+            leftAlignedLabel: LanguageData.ManagerSettings.TargetCount(DefaultTargetCount),
+            roundTo: 1f
+        );
+        if (Mathf.RoundToInt(sliderValue) != displayedTargetCount)
+        {
+            DefaultTargetCount = Mathf.RoundToInt(sliderValue);
+        }
+
+        const string targetCountControlName = "ColonyManagerRedux_DefaultThresholdTargetCount";
+        if (GUI.GetNameOfFocusedControl() != targetCountControlName)
+        {
+            _defaultTargetCountInput = DefaultTargetCount.ToString(CultureInfo.InvariantCulture);
+        }
+        var oldTargetCountColor = GUI.color;
+        if (
+            !int.TryParse(
+                _defaultTargetCountInput,
+                NumberStyles.None,
+                CultureInfo.InvariantCulture,
+                out _
+            )
+        )
+        {
+            GUI.color = Color.red;
+        }
+        _defaultTargetCountInput = Widgets_TextField.TextField(
+            targetCountFieldRect,
+            _defaultTargetCountInput,
+            targetCountControlName,
+            maxLength: 10
+        );
+        GUI.color = oldTargetCountColor;
+        if (
+            int.TryParse(
+                _defaultTargetCountInput,
+                NumberStyles.None,
+                CultureInfo.InvariantCulture,
+                out var parsedTargetCount
+            )
+        )
+        {
+            DefaultTargetCount = parsedTargetCount;
+        }
+        TooltipHandler.TipRegion(
+            targetCountFieldRect,
+            "ColonyManagerRedux.Threshold.TargetCountInput.Tip".Translate(int.MaxValue)
+        );
+        pos.y += SliderHeight + (3 * Margin);
+
+        Utilities.DrawToggle(
             ref pos,
             width,
-            SliderHeight,
-            LanguageData.ManagerSettings.TargetCount(DefaultTargetCount)
+            LanguageData.Threshold.NoThreshold.Self,
+            "ColonyManagerRedux.ManagerSettings.DefaultNoThreshold.Tip".Translate(),
+            ref _defaultNoThreshold
         );
 
         var countAllOnMapToggleRect = new Rect(pos.x, pos.y, width, ListEntryHeight);
@@ -1760,6 +1838,7 @@ public class Settings : ModSettings
             GenDate.TicksPerDay
         );
         Scribe_Values.Look(ref _defaultTargetCount, "defaultTargetCount", 500);
+        Scribe_Values.Look(ref _defaultNoThreshold, "defaultNoThreshold", false);
         Scribe_Values.Look(ref _defaultShouldCheckReachable, "defaultShouldCheckReachable", true);
         Scribe_Values.Look(ref _defaultUsePathBasedDistance, "defaultUsePathBasedDistance", false);
         Scribe_Values.Look(ref _defaultCountAllOnMap, "defaultCountAllOnMap", false);

@@ -32,6 +32,7 @@ internal sealed class SettingsExposeDataTests
         Expect.AreEqual(GenDate.TicksPerDay, settings.DefaultUpdateIntervalTicks);
         Expect.AreEqual(UpdateInterval.Daily.Ticks, settings.DefaultUpdateInterval.Ticks);
         Expect.AreEqual(500, settings.DefaultTargetCount);
+        Expect.AreEqual(false, settings.DefaultNoThreshold);
         Expect.AreEqual(true, settings.DefaultShouldCheckReachable);
         Expect.AreEqual(false, settings.DefaultUsePathBasedDistance);
         Expect.AreEqual(false, settings.DefaultCountAllOnMap);
@@ -92,7 +93,8 @@ internal sealed class SettingsExposeDataTests
     {
         var saved = new Settings
         {
-            DefaultTargetCount = 123,
+            DefaultTargetCount = int.MaxValue,
+            DefaultNoThreshold = true,
             DefaultShouldCheckReachable = false,
             DefaultUsePathBasedDistance = true,
             DefaultCountAllOnMap = true,
@@ -124,7 +126,8 @@ internal sealed class SettingsExposeDataTests
         var loaded = new Settings();
         ScribeRoundTrip.Run(saved, loaded);
 
-        Expect.AreEqual(123, loaded.DefaultTargetCount);
+        Expect.AreEqual(int.MaxValue, loaded.DefaultTargetCount);
+        Expect.AreEqual(true, loaded.DefaultNoThreshold);
         Expect.AreEqual(false, loaded.DefaultShouldCheckReachable);
         Expect.AreEqual(true, loaded.DefaultUsePathBasedDistance);
         Expect.AreEqual(true, loaded.DefaultCountAllOnMap);

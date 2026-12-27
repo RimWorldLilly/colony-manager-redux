@@ -284,6 +284,7 @@ public sealed class Trigger_Threshold : Trigger
     public ref Zone_Stockpile? StockpileRef => ref stockpile;
 
     private int targetCount;
+    private string _targetCountInput = "";
 
     /// <summary>
     /// Gets or sets the target count for the threshold. Negative values are clamped to 0 - a
@@ -416,7 +417,9 @@ public sealed class Trigger_Threshold : Trigger
 
         thresholdFilter = CreateThresholdFilter(ThresholdFilter_SettingsChanged);
 
-        op = DefaultOp;
+        op = settings.DefaultNoThreshold && SupportsOp(Ops.NoThreshold)
+            ? Ops.NoThreshold
+            : DefaultOp;
         maxUpperThreshold = job.MaxUpperThreshold;
         targetCount = settings.DefaultTargetCount;
 
@@ -741,7 +744,19 @@ public sealed class Trigger_Threshold : Trigger
         );
         cur.y += entryHeight;
 
-        var thresholdRect = new Rect(cur.x, cur.y, width, SliderHeight);
+        const float targetCountFieldWidth = 96f;
+        var thresholdRect = new Rect(
+            cur.x,
+            cur.y,
+            width - targetCountFieldWidth - Margin,
+            SliderHeight
+        );
+        var targetCountFieldRect = new Rect(
+            thresholdRect.xMax + Margin,
+            cur.y,
+            targetCountFieldWidth,
+            SliderHeight
+        );
         if (HasThreshold)
         {
             cur.y += SliderHeight;
@@ -931,8 +946,58 @@ public sealed class Trigger_Threshold : Trigger
         DrawCountInstalledBuildingsToggle(ref cur, width);
         if (HasThreshold)
         {
-            targetCount = (int)
-                Widgets.HorizontalSlider(thresholdRect, targetCount, 0, maxUpperThreshold);
+            var displayedTargetCount = Math.Min(TargetCount, maxUpperThreshold);
+            var sliderValue = Widgets.HorizontalSlider(
+                thresholdRect,
+                displayedTargetCount,
+                0,
+                maxUpperThreshold,
+                roundTo: 1f
+            );
+            if (Mathf.RoundToInt(sliderValue) != displayedTargetCount)
+            {
+                TargetCount = Mathf.RoundToInt(sliderValue);
+            }
+
+            var controlName = $"ColonyManagerRedux_ThresholdTargetCount_{Job.GetUniqueLoadID()}";
+            if (GUI.GetNameOfFocusedControl() != controlName)
+            {
+                _targetCountInput = TargetCount.ToString(CultureInfo.InvariantCulture);
+            }
+            var oldColor = GUI.color;
+            if (
+                !int.TryParse(
+                    _targetCountInput,
+                    NumberStyles.None,
+                    CultureInfo.InvariantCulture,
+                    out _
+                )
+            )
+            {
+                GUI.color = Color.red;
+            }
+            _targetCountInput = Widgets_TextField.TextField(
+                targetCountFieldRect,
+                _targetCountInput,
+                controlName,
+                maxLength: 10
+            );
+            GUI.color = oldColor;
+            if (
+                int.TryParse(
+                    _targetCountInput,
+                    NumberStyles.None,
+                    CultureInfo.InvariantCulture,
+                    out var parsedTargetCount
+                )
+            )
+            {
+                TargetCount = parsedTargetCount;
+            }
+            TooltipHandler.TipRegion(
+                targetCountFieldRect,
+                "ColonyManagerRedux.Threshold.TargetCountInput.Tip".Translate(int.MaxValue)
+            );
         }
     }
 

@@ -22,6 +22,8 @@
     <ColonyManagerRedux.ManagerSettings.DefaultThresholdSettings>Default threshold settings</ColonyManagerRedux.ManagerSettings.DefaultThresholdSettings>
     <ColonyManagerRedux.ManagerSettings.DefaultTargets>Default target filter</ColonyManagerRedux.ManagerSettings.DefaultTargets>
     <ColonyManagerRedux.ManagerSettings.TargetCount>Active if: &lt; {0}</ColonyManagerRedux.ManagerSettings.TargetCount>
+    <ColonyManagerRedux.Threshold.TargetCountInput.Tip>Enter a non-negative whole number, up to {0}. The slider remains a quick adjustment for values up to 3,000.</ColonyManagerRedux.Threshold.TargetCountInput.Tip>
+    <ColonyManagerRedux.ManagerSettings.DefaultNoThreshold.Tip>New jobs start with no target-count threshold, so their target count does not limit when they are active.</ColonyManagerRedux.ManagerSettings.DefaultNoThreshold.Tip>
     <ColonyManagerRedux.ManagerSettings.DefaultTaskPriorityOrder>Default task priority</ColonyManagerRedux.ManagerSettings.DefaultTaskPriorityOrder>
     <ColonyManagerRedux.ManagerSettings.CustomUpdateIntervals>Custom update intervals</ColonyManagerRedux.ManagerSettings.CustomUpdateIntervals>
     <ColonyManagerRedux.ManagerSettings.DecreaseCustomUpdateIntervalByHour>- hour</ColonyManagerRedux.ManagerSettings.DecreaseCustomUpdateIntervalByHour>

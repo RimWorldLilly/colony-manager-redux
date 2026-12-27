@@ -269,8 +269,15 @@ internal sealed class ManagerJob_Hunting
         .Seed(s => s.DefaultUnforbidHumanCorpses, (j, v) => j._unforbidHumanCorpses = v)
         .Seed(s => s.DefaultUseKillForMe, (j, v) => j._useKillForMe = v)
         .Seed(s => s.DefaultSyncFilterAndAllowed, (j, v) => j.SyncFilterAndAllowed = v)
-        .Seed(s => s.DefaultNoThreshold, (j, v) =>
-            j.TriggerThreshold.Op = v ? Trigger_Threshold.Ops.NoThreshold : j.TriggerThreshold.DefaultOp
+        .Seed(
+            s => s.DefaultNoThreshold,
+            (j, v) =>
+            {
+                if (v)
+                {
+                    j.TriggerThreshold.Op = Trigger_Threshold.Ops.NoThreshold;
+                }
+            }
         )
         .Custom(s => s.DefaultAllowedMeatAnimals)
         .Custom(s => s.DefaultAllowedLeatherAnimals)

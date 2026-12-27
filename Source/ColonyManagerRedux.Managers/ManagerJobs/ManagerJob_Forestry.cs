@@ -251,8 +251,15 @@ internal sealed class ManagerJob_Forestry
         .Seed(s => s.DefaultForestryJobType, (j, v) => j._type = v)
         .Seed(s => s.DefaultAllowSaplings, (j, v) => j.AllowSaplings = v)
         .Seed(s => s.DefaultSyncFilterAndAllowed, (j, v) => j.SyncFilterAndAllowed = v)
-        .Seed(s => s.DefaultNoThreshold, (j, v) =>
-            j.TriggerThreshold.Op = v ? Trigger_Threshold.Ops.NoThreshold : j.TriggerThreshold.DefaultOp
+        .Seed(
+            s => s.DefaultNoThreshold,
+            (j, v) =>
+            {
+                if (v)
+                {
+                    j.TriggerThreshold.Op = Trigger_Threshold.Ops.NoThreshold;
+                }
+            }
         )
         .Custom(s => s.DefaultAllowedPlants)
         .Custom(s => s.DefaultInvertTargetFilter)
