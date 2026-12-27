@@ -4,6 +4,8 @@
         <UseLanguageData>true</UseLanguageData>
         <RootNamespace>ColonyManagerRedux.Managers</RootNamespace>
         <AssemblyName>ColonyManagerRedux.Managers</AssemblyName>
+        <LillyFrameworkPath Condition="'$(LillyFrameworkPath)' == '' and Exists('$(MSBuildProjectDirectory)\..\..\Lilly-Framework\Assemblies\Lilly.Framework.dll')">$(MSBuildProjectDirectory)\..\..\Lilly-Framework\Assemblies\Lilly.Framework.dll</LillyFrameworkPath>
+        <LillyFrameworkPath Condition="'$(LillyFrameworkPath)' == ''">$(MSBuildProjectDirectory)\..\..\.build\Lilly-Framework\Assemblies\Lilly.Framework.dll</LillyFrameworkPath>
         <!-- TODO: Remove and fix -->
         <NoWarn>CA1502;CA1506</NoWarn>
     </PropertyGroup>
@@ -20,6 +22,10 @@
         <Publicize Include="Assembly-CSharp:RimWorld.CompDeepDrill.GetNextResource" />
         <Publicize Include="Assembly-CSharp:RimWorld.CompFlickable.wantSwitchOn" />
         <Publicize Include="Assembly-CSharp:Verse.GenFilePaths.FolderUnderSaveData" />
+        <Reference Include="Lilly.Framework">
+            <HintPath>$(LillyFrameworkPath)</HintPath>
+            <Private>false</Private>
+        </Reference>
         <Publicize Include="Assembly-CSharp:Verse.Widgets.InfoCardButtonWorker" />
     </ItemGroup>
 </Project>

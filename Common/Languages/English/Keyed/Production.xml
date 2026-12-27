@@ -72,6 +72,9 @@
     <ColonyManagerRedux.Production.ReservedStock>Reserved stock</ColonyManagerRedux.Production.ReservedStock>
     <ColonyManagerRedux.Production.ReservedStock.Tip>Set how much of a resource production bills should never consume, leaving the rest available for other things (e.g. leave at least 500 steel around). Applies to every production job involving that resource; a job can be configured to override the amount.</ColonyManagerRedux.Production.ReservedStock.Tip>
     <ColonyManagerRedux.Production.AddReservedStock>Add reserved resource...</ColonyManagerRedux.Production.AddReservedStock>
+    <ColonyManagerRedux.Production.ReservedStock.PickerTitle>Select resources to reserve</ColonyManagerRedux.Production.ReservedStock.PickerTitle>
+    <ColonyManagerRedux.Production.ReservedStock.PickerAdd>Add selected resources</ColonyManagerRedux.Production.ReservedStock.PickerAdd>
+    <ColonyManagerRedux.Production.ReservedStock.PickerEmpty>No additional ingredients are available for reservation.</ColonyManagerRedux.Production.ReservedStock.PickerEmpty>
     <ColonyManagerRedux.Production.ReservedStock.JobOverride.Tip>How much of this ingredient this job's bills should never consume. Defaults to the default reserved stock amount until edited here.</ColonyManagerRedux.Production.ReservedStock.JobOverride.Tip>
     <ColonyManagerRedux.Production.ReservedStock.ResetToGlobal>Reset to the default reserved stock amount</ColonyManagerRedux.Production.ReservedStock.ResetToGlobal>
     <ColonyManagerRedux.Production.ReservedStock.Remove>Remove this job's reserved stock amount</ColonyManagerRedux.Production.ReservedStock.Remove>

@@ -22,11 +22,17 @@
             <downloadUrl>https://github.com/ilyvion/ilyvion-laboratory/releases/latest</downloadUrl>
             <steamWorkshopUrl>steam://url/CommunityFilePage/3296362231</steamWorkshopUrl>
         </li>
+        <li>
+            <packageId>Lilly.Framework</packageId>
+            <displayName>Lilly Framework</displayName>
+            <downloadUrl>https://github.com/RimWorldLilly/Lilly-Framework</downloadUrl>
+        </li>
     </modDependencies>
     <loadAfter>
         <li>ludeon.rimworld</li>
         <li>brrainz.harmony</li>
         <li>ilyvion.Laboratory</li>
+        <li>Lilly.Framework</li>
         <li>ludeon.rimworld.odyssey</li>
     </loadAfter>
 </ModMetaData>

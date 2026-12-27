@@ -1418,7 +1418,7 @@ internal sealed class ManagerTab_Production(Manager manager)
         var addRect = new Rect(pos.x, pos.y, width, ListEntryHeight);
         if (Widgets.ButtonText(addRect, LanguageData.Production.AddReservedStock))
         {
-            Find.WindowStack.Add(new FloatMenu(BuildAddJobReservedStockOptions(job)));
+            Find.WindowStack.Add(new Window_ReservedResourcePicker(job));
         }
         pos.y += ListEntryHeight;
 
