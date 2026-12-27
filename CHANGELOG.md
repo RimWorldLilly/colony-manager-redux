@@ -11,6 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - This fork now targets RimWorld 1.7 only. Removed 1.5/1.6 entries from About metadata and load folders, and made non-1.7 MSBuild requests fail explicitly.
 
+### Fixed
+
+- The mod options category is now exposed. Ilyvion's Laboratory hides settings by default unless the mod explicitly enables its settings category.
+
+### Build
+
+- CI now publishes a separate install-ready RimWorld 1.7 ZIP containing the complete mod folder and compiled assemblies at `1.7/Assemblies`. The source-code ZIP remains intentionally free of generated binaries.
+
 ### Changed
 
 - Changed the package ID to `Lilly.ColonyManagerRedux` for the Lilly mod namespace.
