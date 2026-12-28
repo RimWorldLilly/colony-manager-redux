@@ -184,8 +184,11 @@ internal sealed class ManagerTab_Foraging(Manager manager)
         if (!_drugIngredientCache.TryGetValue(harvested, out var isDrugIngredient))
         {
             isDrugIngredient = DefDatabase<RecipeDef>.AllDefsListForReading.Any(recipe =>
-                (recipe.products?.Any(product => product.thingDef.IsDrug) ?? false)
-                && recipe.ingredients.Any(ingredient => ingredient.filter.Allows(harvested))
+                recipe != null
+                && recipe.products?.Any(product => product?.thingDef?.IsDrug == true) == true
+                && recipe.ingredients?.Any(ingredient =>
+                    ingredient?.filter?.Allows(harvested) == true
+                ) == true
             );
             _drugIngredientCache[harvested] = isDrugIngredient;
         }

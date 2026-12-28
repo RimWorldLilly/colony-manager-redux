@@ -63,7 +63,7 @@ internal static class Utilities_Hunting
         {
             return DefDatabase<PawnKindDef>
                 .AllDefsListForReading.Where(pkd =>
-                    !animalsOnly || (pkd.RaceProps?.Animal ?? false)
+                    pkd != null && (!animalsOnly || (pkd.RaceProps?.Animal ?? false))
                 )
                 .OrderBy(pk => pk.label);
         }
@@ -108,7 +108,12 @@ internal static class Utilities_Hunting
         IEnumerable<PawnKindDef> wild,
         IEnumerable<PawnKindDef> visible,
         IEnumerable<PawnKindDef> corpses
-    ) => wild.Concat(visible).Concat(corpses).Distinct().OrderBy(pk => pk.label);
+    ) =>
+        wild.Concat(visible)
+            .Concat(corpses)
+            .Where(pkd => pkd != null)
+            .Distinct()
+            .OrderBy(pkd => pkd.label);
 
     /// <summary>
     /// Chooses the color of the manhunter-risk warning icon drawn next to an animal's toggle

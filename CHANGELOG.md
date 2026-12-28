@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Hunting animal lists and Foraging drug-plant detection now skip malformed null definitions and recipe entries instead of throwing NullReferenceException.
+
 ### Changed
 
 - Mod-wide Production reserved-stock defaults now use the Lilly Framework mod / hierarchical-category / item picker instead of a long FloatMenu. The same picker supports both global defaults and per-job ingredient overrides.
