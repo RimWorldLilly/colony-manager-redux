@@ -129,7 +129,39 @@ internal sealed class ManagerJob_Foraging
     protected override string DesignationTargetLabel => LanguageData.Foraging.Logs.Plant;
     protected override string DesignationTargetsLabel => LanguageData.Foraging.Logs.Plants;
 
-    protected override int YieldOf(Plant target) => target.YieldNow();
+    private static readonly HashSet<ThingDef> _yieldNowErrorsLogged = [];
+
+    /// <summary>
+    /// Some modded plants can throw from Plant.YieldNow (including third-party postfixes).
+    /// A single broken plant must not fail the whole designation-planning coroutine.
+    /// </summary>
+    private static int GetYieldSafely(Plant? plant)
+    {
+        if (plant == null || plant.DestroyedOrNull())
+        {
+            return 0;
+        }
+
+        try
+        {
+            return plant.YieldNow();
+        }
+        catch (Exception ex)
+        {
+            if (plant.def != null && _yieldNowErrorsLogged.Add(plant.def))
+            {
+                ColonyManagerReduxMod.Instance.LogWarning(
+                    $"Could not calculate harvest yield for plant {plant.def.defName}; "
+                        + "skipping this plant. Exception: "
+                        + ex
+                );
+            }
+
+            return 0;
+        }
+    }
+
+    protected override int YieldOf(Plant target) => GetYieldSafely(target);
 
     internal MultiTickCachedValue<int> CachedCurrentDesignatedCount { get; }
 
@@ -279,7 +311,7 @@ internal sealed class ManagerJob_Foraging
 
             if (!plant.def.TrySpecialDesigationCount(count))
             {
-                count.Value += plant.YieldNow();
+                count.Value += GetYieldSafely(plant);
             }
         }
     }
@@ -306,7 +338,7 @@ internal sealed class ManagerJob_Foraging
                     plant.LabelCap,
                     Distance(plant, Manager.map.GetBaseCenter())
                         .ToString("F0", CultureInfo.InvariantCulture),
-                    plant.YieldNow(),
+                    GetYieldSafely(plant),
                     plant.def.plant.harvestedThingDef.LabelCap
                 );
     }
