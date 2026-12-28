@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Prevent a single modded plant throwing from `Plant.YieldNow()` from aborting the entire foraging designation-planning coroutine; skip the affected plant and log the failure once per plant definition.
+
+### Fixed
+
 - Hunting animal lists and Foraging drug-plant detection now skip malformed null definitions and recipe entries instead of throwing NullReferenceException.
 
 ### Changed
