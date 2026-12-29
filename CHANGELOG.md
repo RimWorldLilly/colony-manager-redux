@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Add a shared `Allow all materials` button to threshold details, available from every manager tab. It enables all items permitted by that job's parent filter without allowing non-storable or unrelated definitions.
 - Guard every Foraging `Plant.YieldNow()` call, including target-readiness filtering and yield sorting. A plant whose calculation throws is excluded from new designations, while other plants continue; log the failure once per plant definition.
 
 ### Fixed

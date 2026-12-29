@@ -19,17 +19,56 @@ public class WindowTriggerThresholdDetails(Trigger_Threshold trigger) : Window
 
     private readonly ThingFilterUI.UIState _uIState = new();
 
+    /// <summary>
+    /// Allows every item accepted by the job's parent filter. Non-storable definitions remain
+    /// excluded, matching the default threshold parent filter.
+    /// </summary>
+    internal static void SetAllMaterialsAllowed(ThingFilter filter, ThingFilter parentFilter)
+    {
+        ArgumentNullException.ThrowIfNull(filter);
+        ArgumentNullException.ThrowIfNull(parentFilter);
+        filter.SetAllowAll(parentFilter, includeNonStorable: false);
+    }
+
     /// <inheritdoc/>
-    public override Vector2 InitialSize => new(300f, 500);
+    public override Vector2 InitialSize => new(300f, 530);
 
     /// <inheritdoc/>
     public override void DoWindowContents(Rect inRect)
     {
         var zoneRectHeight = StockpileGUI.SelectorsHeight(_trigger.Job.Manager.map);
 
-        // set up rects
-        var filterRect = new Rect(inRect.ContractedBy(6f));
-        filterRect.height -= (2 * Margin) + zoneRectHeight + Constants.ListEntryHeight;
+        // The explicit allow-all control sits above the vanilla filter widget. This shared
+        // window is used by threshold filters on every manager tab.
+        var contentRect = new Rect(inRect.ContractedBy(6f));
+        var allowAllRect = new Rect(
+            contentRect.xMin,
+            contentRect.yMin,
+            contentRect.width,
+            Constants.ListEntryHeight
+        );
+        if (Widgets.ButtonText(allowAllRect, LanguageData.Threshold.AllowAllMaterials.Self))
+        {
+            SetAllMaterialsAllowed(_trigger.ThresholdFilter, _trigger.ParentFilter);
+        }
+        TooltipHandler.TipRegion(
+            allowAllRect,
+            LanguageData.Threshold.AllowAllMaterials.Tip
+        );
+
+        // Reserve space for the toolbar, stockpile selector, and threshold controls.
+        var filterTop = allowAllRect.yMax + Margin;
+        var filterHeight = contentRect.yMax
+            - filterTop
+            - (2 * Margin)
+            - zoneRectHeight
+            - Constants.ListEntryHeight;
+        var filterRect = new Rect(
+            contentRect.xMin,
+            filterTop,
+            contentRect.width,
+            filterHeight
+        );
         var zoneRect = new Rect(
             filterRect.xMin,
             filterRect.yMax + Margin,
