@@ -135,29 +135,62 @@ internal sealed class ManagerJob_Foraging
     /// Some modded plants can throw from Plant.YieldNow (including third-party postfixes).
     /// A single broken plant must not fail the whole designation-planning coroutine.
     /// </summary>
-    private static int GetYieldSafely(Plant? plant)
+    private static int GetYieldSafely(Plant? plant) =>
+        TryGetYieldSafely(plant, out var yield) ? yield : 0;
+
+    private static bool TryGetYieldSafely(Plant? plant, out int yield)
     {
+        yield = 0;
         if (plant == null || plant.DestroyedOrNull())
         {
-            return 0;
+            return false;
         }
 
-        try
+        if (TryCalculateYield(plant.YieldNow, out yield, out var exception))
         {
-            return plant.YieldNow();
+            return true;
         }
-        catch (Exception ex)
+
+        if (plant.def != null && _yieldNowErrorsLogged.Add(plant.def))
         {
-            if (plant.def != null && _yieldNowErrorsLogged.Add(plant.def))
+            try
             {
                 ColonyManagerReduxMod.Instance.LogWarning(
                     $"Could not calculate harvest yield for plant {plant.def.defName}; "
                         + "skipping this plant. Exception: "
-                        + ex
+                        + exception
                 );
             }
+            catch
+            {
+                // A logging failure must not rethrow the original plant-yield error.
+            }
+        }
 
-            return 0;
+        return false;
+    }
+
+    /// <summary>
+    /// Executes a plant-yield calculation without letting a third-party exception escape into
+    /// target filtering or designation planning. Kept separate so the failure path is testable.
+    /// </summary>
+    internal static bool TryCalculateYield(
+        Func<int> calculateYield,
+        out int yield,
+        out Exception? exception
+    )
+    {
+        try
+        {
+            yield = calculateYield();
+            exception = null;
+            return true;
+        }
+        catch (Exception ex)
+        {
+            yield = 0;
+            exception = ex;
+            return false;
         }
     }
 
@@ -593,8 +626,18 @@ internal sealed class ManagerJob_Foraging
         des.target.HasThing && !AllowedPlants.Contains(des.target.Thing.def);
 
     // Only mature plants, or non-mature that yield something right now.
-    private bool IsReadyToHarvest(Plant plant) =>
-        (!ForceFullyMature && plant.YieldNow() > 1) || plant.LifeStage == PlantLifeStage.Mature;
+    private bool IsReadyToHarvest(Plant plant)
+    {
+        if (ForceFullyMature)
+        {
+            return plant.LifeStage == PlantLifeStage.Mature;
+        }
+
+        // A broken YieldNow postfix makes this plant ineligible, rather than failing the
+        // GetTargetsSorted predicate and aborting the complete foraging planning coroutine.
+        return TryGetYieldSafely(plant, out var yield)
+            && (yield > 1 || plant.LifeStage == PlantLifeStage.Mature);
+    }
 
     // Most foraged plants stay and regrow after a harvest, so one that has been harvested since it
     // was planned is still there without a designation.

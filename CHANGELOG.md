@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Prevent a single modded plant throwing from `Plant.YieldNow()` from aborting the entire foraging designation-planning coroutine; skip the affected plant and log the failure once per plant definition.
+- Guard every Foraging `Plant.YieldNow()` call, including target-readiness filtering and yield sorting. A plant whose calculation throws is excluded from new designations, while other plants continue; log the failure once per plant definition.
 
 ### Fixed
 
