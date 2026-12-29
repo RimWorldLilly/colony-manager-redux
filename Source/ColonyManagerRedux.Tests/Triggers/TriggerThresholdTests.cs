@@ -235,7 +235,7 @@ internal sealed class TriggerThresholdTests
 
         WindowTriggerThresholdDetails.SetAllMaterialsAllowed(thresholdFilter, parentFilter);
 
-        Expect.IsTrue(parentFilter.AllowedThingDefs.Count > 0);
+        Expect.IsTrue(parentFilter.AllowedThingDefs.Any());
         Expect.IsTrue(
             parentFilter.AllowedThingDefs.All(thresholdFilter.Allows),
             "Every item allowed by the parent filter should be allowed by the threshold filter."
