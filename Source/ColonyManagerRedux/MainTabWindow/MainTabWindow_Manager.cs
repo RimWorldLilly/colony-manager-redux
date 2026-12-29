@@ -102,21 +102,45 @@ public sealed class MainTabWindow_Manager : MainTabWindow
     /// </summary>
     /// <param name="tab">The tab to navigate to.</param>
     /// <param name="job">The job to select, if any.</param>
+    private static void InvokeTabHookSafely(ManagerTab tab, string hookName, Action hook)
+    {
+        try
+        {
+            hook();
+        }
+        catch (Exception ex)
+        {
+            var tabName = tab.Def?.defName ?? tab.GetType().Name;
+            try
+            {
+                ColonyManagerReduxMod.Instance.LogException(
+                    $"Manager tab {tabName} threw during {hookName}. Continuing navigation so the tab remains accessible.",
+                    ex
+                );
+            }
+            catch
+            {
+                // A logging failure must not prevent navigation either.
+            }
+        }
+    }
+
     public static void GoTo(ManagerTab tab, ManagerJob? job = null)
     {
         ArgumentNullException.ThrowIfNull(tab);
-        // call pre/post open/close methods
+        // Lifecycle hooks may read mod-provided defs or saved settings. Isolate each hook so a
+        // failure cannot cancel the navigation itself.
         var old = CurrentTab;
-        old.PreClose();
-        tab.PreOpen();
+        InvokeTabHookSafely(old, nameof(ManagerTab.PreClose), old.PreClose);
+        InvokeTabHookSafely(tab, nameof(ManagerTab.PreOpen), tab.PreOpen);
         CurrentTab = tab;
-        old.PostClose();
-        tab.PostOpen();
+        InvokeTabHookSafely(old, nameof(ManagerTab.PostClose), old.PostClose);
+        InvokeTabHookSafely(tab, nameof(ManagerTab.PostOpen), tab.PostOpen);
 
         // if desired, set selected.
         if (job != null)
         {
-            tab.Selected = job;
+            InvokeTabHookSafely(tab, "job selection", () => tab.Selected = job);
         }
     }
 
@@ -301,14 +325,14 @@ public sealed class MainTabWindow_Manager : MainTabWindow
     public override void PostClose()
     {
         base.PostClose();
-        CurrentTab.PostClose();
+        InvokeTabHookSafely(CurrentTab, nameof(ManagerTab.PostClose), CurrentTab.PostClose);
     }
 
     /// <inheritdoc/>
     public override void PostOpen()
     {
         base.PostOpen();
-        CurrentTab.PostOpen();
+        InvokeTabHookSafely(CurrentTab, nameof(ManagerTab.PostOpen), CurrentTab.PostOpen);
         ManagerLessons.Notify_WindowOpened();
     }
 
@@ -316,7 +340,7 @@ public sealed class MainTabWindow_Manager : MainTabWindow
     public override void PreClose()
     {
         base.PreClose();
-        CurrentTab.PreClose();
+        InvokeTabHookSafely(CurrentTab, nameof(ManagerTab.PreClose), CurrentTab.PreClose);
     }
 
     /// <inheritdoc/>
@@ -337,6 +361,6 @@ public sealed class MainTabWindow_Manager : MainTabWindow
             CurrentTab = DefaultTab;
         }
 
-        CurrentTab.PreOpen();
+        InvokeTabHookSafely(CurrentTab, nameof(ManagerTab.PreOpen), CurrentTab.PreOpen);
     }
 }

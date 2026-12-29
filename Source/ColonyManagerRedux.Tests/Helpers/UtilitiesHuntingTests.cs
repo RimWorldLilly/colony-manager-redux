@@ -12,6 +12,15 @@ internal sealed class UtilitiesHuntingTests
     private static PawnKindDef Kind(string label) => new() { label = label };
 
     [Test]
+    public static void IsUsablePawnKindDefSkipsMissingRaceDefinition()
+    {
+        var malformed = Kind("MissingRace");
+
+        Expect.IsFalse(Utilities_Hunting.IsUsablePawnKindDef(malformed));
+        Expect.IsTrue(Utilities_Hunting.IsUsablePawnKindDef(malformed, animalsOnly: false));
+    }
+
+    [Test]
     public static void CombineAndOrderPawnKindSourcesDeduplicatesAcrossAllThreeSources()
     {
         // Same PawnKindDef instance showing up as both a wild animal and a visible pawn (and

@@ -224,10 +224,25 @@ internal sealed class ManagerJob_Hunting
     {
         get
         {
-            field ??=
-            [
-                .. Utilities_Hunting.GetMapPawnKindDefs(_animalsLockedToMap ? Manager.map : null),
-            ];
+            if (field is null)
+            {
+                try
+                {
+                    field =
+                    [
+                        .. Utilities_Hunting.GetMapPawnKindDefs(_animalsLockedToMap ? Manager.map : null),
+                    ];
+                }
+                catch (Exception ex)
+                {
+                    ColonyManagerReduxMod.Instance.LogException(
+                        "Failed to refresh the hunting animal list. Keeping the hunting settings accessible with an empty list.",
+                        ex
+                    );
+                    field = [];
+                }
+            }
+
             return field;
         }
         private set;
@@ -677,16 +692,10 @@ internal sealed class ManagerJob_Hunting
 
         if (SyncFilterAndAllowed && sync)
         {
-            ThingDef? AnimalResource(PawnKindDef animal)
-            {
-                return SelectResourceDef(
-                    TargetResource,
-                    animal.RaceProps.meatDef,
-                    animal.RaceProps.leatherDef
-                );
-            }
+            ThingDef? AnimalResource(PawnKindDef candidate) =>
+                TryGetTargetResourceDef(candidate, out var resource) ? resource : null;
 
-            // A race without the target resource has nothing in the threshold filter to sync.
+            // A missing race definition or a race without the target resource has nothing to sync.
             if (AnimalResource(animal) is not { } resource)
             {
                 return;
@@ -1063,25 +1072,37 @@ internal sealed class ManagerJob_Hunting
     )
         where T : class => targetResource == HuntingTargetResource.Meat ? meatDef : leatherDef;
 
-    private bool IsCountedResource(PawnKindDef pawnKindDef)
+    private bool TryGetTargetResourceDef(PawnKindDef? pawnKindDef, out ThingDef? resourceDef)
     {
-        var resourceDef = SelectResourceDef(
+        resourceDef = null;
+
+        // Check the backing race definition directly. PawnKindDef.RaceProps dereferences this
+        // chain and can throw if a modded race def was removed or failed to resolve.
+        if (pawnKindDef?.race?.race is not { } raceProps)
+        {
+            return false;
+        }
+
+        resourceDef = SelectResourceDef(
             TargetResource,
-            pawnKindDef.RaceProps.meatDef,
-            pawnKindDef.RaceProps.leatherDef
+            raceProps.meatDef,
+            raceProps.leatherDef
         );
-        return resourceDef != null && TriggerThreshold.ThresholdFilter.Allows(resourceDef);
+        return resourceDef is not null;
     }
 
-    private bool IsValidResource(PawnKindDef pawnKindDef)
+    private bool IsCountedResource(PawnKindDef pawnKindDef)
     {
-        var resourceDef = SelectResourceDef(
-            TargetResource,
-            pawnKindDef.RaceProps.meatDef,
-            pawnKindDef.RaceProps.leatherDef
-        );
-        return resourceDef != null;
+        if (!TryGetTargetResourceDef(pawnKindDef, out var resourceDef))
+        {
+            return false;
+        }
+
+        return TriggerThreshold.ThresholdFilter.Allows(resourceDef!);
     }
+
+    private bool IsValidResource(PawnKindDef pawnKindDef) =>
+        TryGetTargetResourceDef(pawnKindDef, out _);
 
     private bool IsCountedResource(Pawn pawn) => IsCountedResource(pawn.kindDef);
 
@@ -1089,36 +1110,80 @@ internal sealed class ManagerJob_Hunting
 
     private void ConfigureThresholdTriggerParentFilter()
     {
-        if (!TriggerThreshold.AllowAnyThreshold)
+        try
         {
-            TriggerThreshold.ParentFilter.SetDisallowAll();
+            var threshold = TriggerThreshold;
+            if (threshold.AllowAnyThreshold)
+            {
+                return;
+            }
+
+            var parentFilter = threshold.ParentFilter;
+            if (parentFilter is null)
+            {
+                return;
+            }
+
+            parentFilter.SetDisallowAll();
+
+            Exception? firstFilterException = null;
+            var failedResourceCount = 0;
+            void AllowResource(ThingDef? resourceDef)
+            {
+                if (resourceDef is null)
+                {
+                    return;
+                }
+
+                try
+                {
+                    parentFilter.SetAllow(resourceDef, true);
+                }
+                catch (Exception ex)
+                {
+                    failedResourceCount++;
+                    firstFilterException ??= ex;
+                }
+            }
+
+            foreach (var animal in AllAnimals)
+            {
+                if (TryGetTargetResourceDef(animal, out var resourceDef))
+                {
+                    AllowResource(resourceDef);
+                }
+            }
+
             if (TargetResource == HuntingTargetResource.Meat)
             {
-                foreach (var item in AllAnimals.Where(IsValidResource))
-                {
-                    TriggerThreshold.ParentFilter.SetAllow(item.RaceProps.meatDef, true);
-                }
-
-                // Hard code human meats, insect meat and twisted meat
+                // Human, insect and twisted meat are independent of the map's animal list.
                 foreach (var meatDef in HumanLikeMeatDefs)
                 {
-                    TriggerThreshold.ParentFilter.SetAllow(meatDef, true);
+                    AllowResource(meatDef);
                 }
 
-                TriggerThreshold.ParentFilter.SetAllow(ManagerThingDefOf.Meat_Megaspider, true);
+                AllowResource(ManagerThingDefOf.Meat_Megaspider);
 
                 if (ModsConfig.AnomalyActive)
                 {
-                    TriggerThreshold.ParentFilter.SetAllow(ManagerThingDefOf.Meat_Twisted, true);
+                    AllowResource(ManagerThingDefOf.Meat_Twisted);
                 }
             }
-            else
+
+            if (failedResourceCount > 0)
             {
-                foreach (var item in AllAnimals.Where(IsValidResource))
-                {
-                    TriggerThreshold.ParentFilter.SetAllow(item.RaceProps.leatherDef, true);
-                }
+                ColonyManagerReduxMod.Instance.LogWarning(
+                    $"Could not add {failedResourceCount} missing or invalid resources to the hunting filter. "
+                        + $"The remaining hunting settings are still available. First exception: {firstFilterException}"
+                );
             }
+        }
+        catch (Exception ex)
+        {
+            ColonyManagerReduxMod.Instance.LogException(
+                "Failed to rebuild the hunting target filter. Keeping the hunting settings accessible.",
+                ex
+            );
         }
     }
 

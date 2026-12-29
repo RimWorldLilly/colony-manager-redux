@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Hunting animal discovery now validates the backing race definition before reading PawnKindDef.RaceProps, skipping kinds left behind by removed or broken mods. Hunting refresh and tab lifecycle hooks are isolated so a failed target read cannot prevent opening the settings tab.
 - Hunting animal lists and Foraging drug-plant detection now skip malformed null definitions and recipe entries instead of throwing NullReferenceException.
 
 ### Changed

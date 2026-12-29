@@ -617,12 +617,41 @@ internal sealed class ManagerTab_Hunting(Manager manager) : ManagerTab<ManagerJo
 
     protected override void Refresh()
     {
-        // update pawnkind options
-        foreach (var job in Manager.JobTracker.JobsOfType<ManagerJob_Hunting>())
+        // Refresh each job independently. A stale job or modded target must not prevent the
+        // currently selected hunting job from being opened and edited.
+        try
+        {
+            foreach (var job in Manager.JobTracker.JobsOfType<ManagerJob_Hunting>())
+            {
+                RefreshSafely(job);
+            }
+        }
+        catch (Exception ex)
+        {
+            ColonyManagerReduxMod.Instance.LogException(
+                "Failed while enumerating hunting jobs during tab refresh. The tab will remain available.",
+                ex
+            );
+        }
+
+        if (SelectedHuntingJob is { } selectedJob)
+        {
+            RefreshSafely(selectedJob);
+        }
+    }
+
+    private static void RefreshSafely(ManagerJob_Hunting job)
+    {
+        try
         {
             job.RefreshAllAnimals();
         }
-
-        SelectedHuntingJob?.RefreshAllAnimals();
+        catch (Exception ex)
+        {
+            ColonyManagerReduxMod.Instance.LogException(
+                $"Failed to refresh the animal targets for hunting job {job}. The job settings remain available.",
+                ex
+            );
+        }
     }
 }

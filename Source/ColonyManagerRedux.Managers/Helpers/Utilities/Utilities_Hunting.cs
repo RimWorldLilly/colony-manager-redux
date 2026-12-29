@@ -37,35 +37,148 @@ internal static class Utilities_Hunting
 
     internal static IEnumerable<PawnKindDef> GetMapPawnKindDefs(Map? map, bool animalsOnly = true)
     {
-        if (map != null)
-        {
-            // Get all the wild animals on the map.
-            var wild = GetWildAnimalsSafely(() => map.Biome.AllWildAnimals, map);
-            var visible = map
-                .mapPawns.AllPawns.Where(p =>
-                    (!animalsOnly || (p.RaceProps?.Animal ?? false))
-                    && !(map.fogGrid?.IsFogged(p.Position) ?? true)
-                )
-                .Select(p => p.kindDef);
-            // and any corpses on the map
-            var corpses = map
-                .listerThings.ThingsInGroup(ThingRequestGroup.Corpse)
-                .Cast<Corpse>()
-                .Where(c =>
-                    c?.InnerPawn != null
-                    && (!animalsOnly || (c.InnerPawn.RaceProps?.Animal ?? false))
-                )
-                .Select(c => c.InnerPawn.kindDef);
+        List<PawnKindDef> pawnKinds = [];
 
-            return CombineAndOrderPawnKindSources(wild, visible, corpses);
+        if (map is null)
+        {
+            CollectPawnKindSourceSafely(
+                () => DefDatabase<PawnKindDef>.AllDefsListForReading,
+                pawnKind => pawnKind,
+                animalsOnly,
+                "the PawnKindDef database",
+                pawnKinds
+            );
         }
         else
         {
-            return DefDatabase<PawnKindDef>
-                .AllDefsListForReading.Where(pkd =>
-                    pkd != null && (!animalsOnly || (pkd.RaceProps?.Animal ?? false))
-                )
-                .OrderBy(pk => pk.label);
+            // Get all the wild animals on the map. Biome lookup can fail while a map is being
+            // created or restored, so this source is optional.
+            CollectPawnKindSourceSafely(
+                () => GetWildAnimalsSafely(() => map.Biome.AllWildAnimals, map),
+                pawnKind => pawnKind,
+                animalsOnly,
+                "the map's wild-animal list",
+                pawnKinds
+            );
+
+            // Include visible pawns and corpses independently. A broken entry in one source must
+            // not prevent the other sources, or the manager settings UI, from being used.
+            CollectPawnKindSourceSafely(
+                () => map.mapPawns.AllPawns,
+                pawn =>
+                {
+                    if (pawn is null || (map.fogGrid?.IsFogged(pawn.Position) ?? true))
+                    {
+                        return null;
+                    }
+
+                    return pawn.kindDef;
+                },
+                animalsOnly,
+                "the map's visible-pawn list",
+                pawnKinds
+            );
+
+            CollectPawnKindSourceSafely(
+                () => map.listerThings.ThingsInGroup(ThingRequestGroup.Corpse).OfType<Corpse>(),
+                corpse => corpse?.InnerPawn?.kindDef,
+                animalsOnly,
+                "the map's corpse list",
+                pawnKinds
+            );
+        }
+
+        // Materialize here so a deferred source enumerator cannot throw later while the tab is
+        // drawing. The combiner also removes duplicate kinds shared by multiple sources.
+        return CombineAndOrderPawnKindSources(pawnKinds, [], []).ToList();
+    }
+
+    /// <summary>
+    /// A PawnKindDef can remain in DefDatabase after a mod or one of its race definitions has
+    /// disappeared. Do not use PawnKindDef.RaceProps here: its getter dereferences the race
+    /// definition and can throw before a null-conditional operator gets control.
+    /// </summary>
+    internal static bool IsUsablePawnKindDef(PawnKindDef? pawnKind, bool animalsOnly = true)
+    {
+        if (pawnKind is null)
+        {
+            return false;
+        }
+
+        return !animalsOnly || (pawnKind.race?.race?.Animal ?? false);
+    }
+
+    /// <summary>
+    /// Reads a target source without allowing one stale or malformed mod entry to abort the whole
+    /// list. Errors while enumerating a source are isolated from the other sources.
+    /// </summary>
+    private static void CollectPawnKindSourceSafely<T>(
+        Func<IEnumerable<T>> getSource,
+        Func<T, PawnKindDef?> getPawnKind,
+        bool animalsOnly,
+        string sourceName,
+        List<PawnKindDef> destination
+    )
+    {
+        IEnumerable<T>? source;
+        try
+        {
+            source = getSource();
+        }
+        catch (Exception ex)
+        {
+            LogWarningSafely($"Could not read {sourceName}; skipping that source. Exception: {ex}");
+            return;
+        }
+
+        if (source is null)
+        {
+            return;
+        }
+
+        var skippedEntries = 0;
+        Exception? firstEntryException = null;
+        try
+        {
+            foreach (var entry in source)
+            {
+                try
+                {
+                    var pawnKind = getPawnKind(entry);
+                    if (IsUsablePawnKindDef(pawnKind, animalsOnly))
+                    {
+                        destination.Add(pawnKind!);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    skippedEntries++;
+                    firstEntryException ??= ex;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            LogWarningSafely($"Could not finish reading {sourceName}; keeping entries already read. Exception: {ex}");
+        }
+
+        if (skippedEntries > 0)
+        {
+            LogWarningSafely(
+                $"Skipped {skippedEntries} malformed entries from {sourceName}. First exception: {firstEntryException}"
+            );
+        }
+    }
+
+    private static void LogWarningSafely(string message)
+    {
+        try
+        {
+            ColonyManagerReduxMod.Instance.LogWarning(message);
+        }
+        catch
+        {
+            // Logging must not turn a recoverable missing-mod reference into another failure.
         }
     }
 
@@ -86,11 +199,13 @@ internal static class Utilities_Hunting
     {
         try
         {
-            return getWildAnimals();
+            // Materialize inside the try block: a lazy biome iterator can throw during enumeration
+            // rather than when the property is first accessed.
+            return getWildAnimals()?.Where(pawnKind => pawnKind is not null).ToList() ?? [];
         }
-        catch (ArgumentOutOfRangeException ex)
+        catch (Exception ex)
         {
-            ColonyManagerReduxMod.Instance.LogWarning(
+            LogWarningSafely(
                 $"Could not determine biome for map {mapForLogging} to get wild animals; "
                     + $"skipping. Exception: {ex}"
             );

@@ -26,6 +26,11 @@ internal sealed class ManagerTabNavigationSceneTests
 
     private sealed class TabForB(Manager manager) : ManagerTab<TestManagerJobB>(manager);
 
+    private sealed class ThrowingPreOpenTab(Manager manager) : ManagerTab(manager)
+    {
+        public override void PreOpen() => throw new InvalidOperationException("Broken mod definition");
+    }
+
     [Test]
     public static void GoToRunsHooksInOrderAndSwitchesTab()
     {
@@ -50,6 +55,24 @@ internal sealed class ManagerTabNavigationSceneTests
                     ]),
                 "Hooks fire in order"
             );
+            Expect.ReferencesAreEqual(next, MainTabWindow_Manager.CurrentTab);
+        }
+        finally
+        {
+            MainTabWindow_Manager.CurrentTab = original;
+        }
+    }
+
+    [Test]
+    public static void GoToStillSwitchesTabsWhenPreOpenFails()
+    {
+        using var scene = new ManagerScene();
+        var original = MainTabWindow_Manager.CurrentTab;
+        var next = new ThrowingPreOpenTab(scene.Manager);
+        try
+        {
+            MainTabWindow_Manager.GoTo(next);
+
             Expect.ReferencesAreEqual(next, MainTabWindow_Manager.CurrentTab);
         }
         finally
