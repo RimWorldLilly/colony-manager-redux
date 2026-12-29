@@ -21,6 +21,49 @@ internal sealed class UtilitiesTests
         };
 
     [Test]
+    public static void AllTargetsToggleStateIsOnWhenEveryTargetIsAllowed()
+    {
+        var state = Utilities.GetToggleState(
+            new[] { "plant", "tree" },
+            new HashSet<string> { "plant", "tree" }.Contains
+        );
+
+        Expect.IsTrue(state.allOn);
+        Expect.IsFalse(state.allOff);
+    }
+
+    [Test]
+    public static void AllTargetsToggleStateIsOffWhenNoTargetIsAllowed()
+    {
+        var state = Utilities.GetToggleState(
+            new[] { "plant", "tree" },
+            _ => false
+        );
+
+        Expect.IsFalse(state.allOn);
+        Expect.IsTrue(state.allOff);
+    }
+
+    [Test]
+    public static void AllTargetsToggleStateIsPartialWhenSomeTargetsAreAllowed()
+    {
+        var allowed = new HashSet<string> { "plant" };
+        var state = Utilities.GetToggleState(new[] { "plant", "tree" }, allowed.Contains);
+
+        Expect.IsFalse(state.allOn);
+        Expect.IsFalse(state.allOff);
+    }
+
+    [Test]
+    public static void AllTargetsToggleStateIsOffForAnEmptyTargetList()
+    {
+        var state = Utilities.GetToggleState(Array.Empty<string>(), _ => false);
+
+        Expect.IsFalse(state.allOn);
+        Expect.IsTrue(state.allOff);
+    }
+
+    [Test]
     public static void CountsThingWithoutQualityRegardlessOfQualityRange()
     {
         // Regression guard: things without a quality category (e.g. most resources) must not be

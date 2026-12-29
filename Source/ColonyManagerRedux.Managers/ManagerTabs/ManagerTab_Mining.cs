@@ -175,7 +175,8 @@ internal sealed partial class ManagerTab_Mining(Manager manager)
                     Find.WindowStack.Add(new Dialog_InfoCard(building, stuffDef));
                 }
             },
-            search: _buildingSearch
+            search: _buildingSearch,
+            drawAllowAllTargetsToggle: true
         );
     }
 
@@ -237,7 +238,8 @@ internal sealed partial class ManagerTab_Mining(Manager manager)
             mineral => mineral.LabelCap,
             mineral => new TipSignal(() => GetMineralTooltip(mineral), mineral.GetHashCode()),
             (rect, mineral) => Widgets.InfoCardButton(rect, mineral),
-            search: _mineralSearch
+            search: _mineralSearch,
+            drawAllowAllTargetsToggle: true
         );
     }
 

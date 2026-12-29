@@ -128,7 +128,8 @@ internal sealed class ManagerTab_Hunting(Manager manager) : ManagerTab<ManagerJo
             animalDef => GetAnimalKindTipSignal(animalDef, SelectedHuntingJob.TargetResource),
             (rect, animalDef) => Widgets.InfoCardButton(rect, animalDef.race),
             DrawAnimalListExtraIcons,
-            _animalSearch
+            _animalSearch,
+            drawAllowAllTargetsToggle: true
         );
     }
 

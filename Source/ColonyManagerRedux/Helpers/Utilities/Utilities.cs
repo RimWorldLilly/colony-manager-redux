@@ -929,6 +929,21 @@ public static class Utilities
     }
 
     /// <summary>
+    /// Works out the tri-state of a group toggle using a per-option selection predicate.
+    /// </summary>
+    internal static (bool allOn, bool allOff) GetToggleState<T>(
+        IReadOnlyCollection<T> options,
+        Func<T, bool> isAllowed
+    )
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        ArgumentNullException.ThrowIfNull(isAllowed);
+
+        var allOn = options.Count > 0 && options.All(isAllowed);
+        return (allOn, options.All(option => !isAllowed(option)));
+    }
+
+    /// <summary>
     /// Draws a toggle UI element at the specified rectangle, allowing the user to enable or disable a boolean value,
     /// and invokes the specified actions when toggled on or off, supporting partial selection state.
     /// </summary>
@@ -1139,7 +1154,8 @@ public static class Utilities
         Func<T, TipSignal> tooltip,
         Action<Rect, T>? drawInfoCardButton = null,
         Action<Rect, T, bool>? drawExtraIcons = null,
-        QuickSearchWidget? search = null
+        QuickSearchWidget? search = null,
+        bool drawAllowAllTargetsToggle = false
     )
         where T : Def =>
         DrawToggleDefList(
@@ -1158,7 +1174,8 @@ public static class Utilities
                     drawExtraIcons(rect, item, allowed);
                     return float.PositiveInfinity;
                 },
-            search
+            search,
+            drawAllowAllTargetsToggle
         );
 
     /// <summary>
@@ -1201,7 +1218,8 @@ public static class Utilities
         Func<T, TipSignal> tooltip,
         Action<Rect, T>? drawInfoCardButton,
         Func<Rect, T, bool, float>? drawExtraIcons,
-        QuickSearchWidget? search = null
+        QuickSearchWidget? search = null,
+        bool drawAllowAllTargetsToggle = false
     )
         where T : Def
     {
@@ -1211,6 +1229,35 @@ public static class Utilities
         ArgumentNullException.ThrowIfNull(tooltip);
 
         var start = pos;
+
+        if (drawAllowAllTargetsToggle)
+        {
+            // This control operates on the complete target set, not just the search results.
+            var allItems = items.ToList();
+            var (allOn, allOff) = GetToggleState(allItems, isAllowed);
+            DrawToggle(
+                ref pos,
+                width,
+                LanguageData.Common.AllowAllTargets.Self,
+                LanguageData.Common.AllowAllTargets.Tip,
+                allOn,
+                allOff,
+                () => SetAllAllowed(true),
+                () => SetAllAllowed(false)
+            );
+            items = allItems;
+
+            void SetAllAllowed(bool allow)
+            {
+                foreach (var item in allItems)
+                {
+                    if (isAllowed(item) != allow)
+                    {
+                        setAllowed(item, allow);
+                    }
+                }
+            }
+        }
 
         if (search != null)
         {

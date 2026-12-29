@@ -298,7 +298,8 @@ internal sealed class ManagerTab_Forestry(Manager manager)
             plantDef => plantDef.LabelCap,
             plantDef => new TipSignal(() => GetTreeTooltip(plantDef), plantDef.GetHashCode()),
             (rect, plantDef) => Widgets.InfoCardButton(rect, plantDef),
-            search: _treeSearch
+            search: _treeSearch,
+            drawAllowAllTargetsToggle: true
         );
     }
 

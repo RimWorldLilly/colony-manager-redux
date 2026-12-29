@@ -137,7 +137,8 @@ internal sealed class ManagerTab_Foraging(Manager manager)
             plantDef => plantDef.LabelCap,
             plantDef => new TipSignal(() => GetPlantTooltip(plantDef), plantDef.GetHashCode()),
             (rect, plantDef) => Widgets.InfoCardButton(rect, plantDef),
-            search: _plantSearch
+            search: _plantSearch,
+            drawAllowAllTargetsToggle: true
         );
     }
 
