@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Keep the default `Count all on map` threshold option visible and clickable when its localized label wraps onto multiple lines; calculate toggle height using the actual label width, including the performance icon.
+
 - Resolve saved job target definitions by name and silently skip entries supplied by inactive mods, so missing PawnKindDef and ThingDef targets no longer prevent job-template imports.
 
 - Check the pawn kind's race ThingDef and its RaceProperties separately when building the Livestock Job Defaults list, so stale or incomplete race references cannot throw through the RaceProps accessor.
