@@ -127,10 +127,26 @@ internal sealed class ManagerDefaultSettingsLivestockTests
     }
 
     [Test]
-    public static void AnimalPawnKindDiscoverySkipsNullDefinitions()
+    public static void AnimalPawnKindDiscoverySkipsNullAndIncompleteRaceDefinitions()
     {
+        var pawnKindWithoutRace = new PawnKindDef
+        {
+            defName = "LivestockTestPawnKindWithoutRace",
+        };
+        var pawnKindWithoutRaceProperties = new PawnKindDef
+        {
+            defName = "LivestockTestPawnKindWithoutRaceProperties",
+            race = new ThingDef { defName = "LivestockTestRaceWithoutProperties" },
+        };
+
         var kinds = ManagerDefaultSettings_Livestock
-            .FilterAnimalPawnKindDefs([PawnKindDefOf.Muffalo, null, PawnKindDefOf.Thrumbo])
+            .FilterAnimalPawnKindDefs([
+                PawnKindDefOf.Muffalo,
+                null,
+                PawnKindDefOf.Thrumbo,
+                pawnKindWithoutRace,
+                pawnKindWithoutRaceProperties,
+            ])
             .ToList();
 
         Expect.AreEqual(2, kinds.Count);

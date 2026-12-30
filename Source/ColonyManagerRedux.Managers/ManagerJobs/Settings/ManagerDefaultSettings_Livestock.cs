@@ -922,7 +922,7 @@ internal sealed class ManagerDefaultSettings_Livestock : ManagerDefaultSettings
         IEnumerable<PawnKindDef?> pawnKindDefs
     ) =>
         pawnKindDefs
-            .Where(pawnKindDef => pawnKindDef?.RaceProps?.Animal == true)
+            .Where(pawnKindDef => pawnKindDef?.race?.race?.Animal == true)
             .Select(pawnKindDef => pawnKindDef!);
 
     private List<PawnKindDef> PawnKindDefs =>

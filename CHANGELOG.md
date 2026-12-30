@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Skip null pawn-kind definitions and entries without valid animal race data when building the Livestock Job Defaults list, so removed or broken mods cannot prevent the tab from opening.
+- Check the pawn kind's race ThingDef and its RaceProperties separately when building the Livestock Job Defaults list, so stale or incomplete race references cannot throw through the RaceProps accessor.
 
 ### Added
 
