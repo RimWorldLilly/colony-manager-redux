@@ -1156,10 +1156,9 @@ public class Settings : ModSettings
             ref _defaultNoThreshold
         );
 
-        var countAllOnMapToggleRect = new Rect(pos.x, pos.y, width, ListEntryHeight);
-        pos.y += ListEntryHeight;
         Utilities.DrawToggle(
-            countAllOnMapToggleRect,
+            ref pos,
+            width,
             LanguageData.Threshold.CountAllOnMap.Self,
             LanguageData.Threshold.CountAllOnMap.Tip,
             ref _defaultCountAllOnMap,
