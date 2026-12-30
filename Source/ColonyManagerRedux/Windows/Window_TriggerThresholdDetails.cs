@@ -19,17 +19,6 @@ public class WindowTriggerThresholdDetails(Trigger_Threshold trigger) : Window
 
     private readonly ThingFilterUI.UIState _uIState = new();
 
-    /// <summary>
-    /// Allows every item accepted by the job's parent filter. Non-storable definitions remain
-    /// excluded, matching the default threshold parent filter.
-    /// </summary>
-    internal static void SetAllMaterialsAllowed(ThingFilter filter, ThingFilter parentFilter)
-    {
-        ArgumentNullException.ThrowIfNull(filter);
-        ArgumentNullException.ThrowIfNull(parentFilter);
-        filter.SetAllowAll(parentFilter, includeNonStorable: false);
-    }
-
     /// <inheritdoc/>
     public override Vector2 InitialSize => new(300f, 530);
 
@@ -38,26 +27,33 @@ public class WindowTriggerThresholdDetails(Trigger_Threshold trigger) : Window
     {
         var zoneRectHeight = StockpileGUI.SelectorsHeight(_trigger.Job.Manager.map);
 
-        // The explicit allow-all control sits above the vanilla filter widget. This shared
-        // window is used by threshold filters on every manager tab.
         var contentRect = new Rect(inRect.ContractedBy(6f));
-        var allowAllRect = new Rect(
-            contentRect.xMin,
-            contentRect.yMin,
-            contentRect.width,
-            Constants.ListEntryHeight
-        );
-        if (Widgets.ButtonText(allowAllRect, LanguageData.Threshold.AllowAllMaterials.Self))
-        {
-            SetAllMaterialsAllowed(_trigger.ThresholdFilter, _trigger.ParentFilter);
-        }
-        TooltipHandler.TipRegion(
-            allowAllRect,
-            LanguageData.Threshold.AllowAllMaterials.Tip
-        );
+        var filterTop = contentRect.yMin;
 
-        // Reserve space for the toolbar, stockpile selector, and threshold controls.
-        var filterTop = allowAllRect.yMax + Margin;
+        // An always-active job has no threshold condition, but the item filter still controls
+        // the current-count display. Let the player ignore that filter without changing its
+        // selections, so they can restore the previous selection if they enable a threshold later.
+        if (!_trigger.HasThreshold)
+        {
+            var ignoreFilterRect = new Rect(
+                contentRect.xMin,
+                contentRect.yMin,
+                contentRect.width,
+                Constants.ListEntryHeight
+            );
+            var ignoreFilter = _trigger.IgnoreFilterWhenAlwaysActive;
+            Utilities.DrawToggle(
+                ignoreFilterRect,
+                LanguageData.Threshold.IgnoreFilterWhenAlwaysActive.Self,
+                LanguageData.Threshold.IgnoreFilterWhenAlwaysActive.Tip,
+                ref ignoreFilter,
+                leaveRoomForAdditionalIcon: false
+            );
+            _trigger.IgnoreFilterWhenAlwaysActive = ignoreFilter;
+            filterTop = ignoreFilterRect.yMax + Margin;
+        }
+
+        // Reserve space for the filter, stockpile selector, and threshold controls.
         var filterHeight = contentRect.yMax
             - filterTop
             - (2 * Margin)

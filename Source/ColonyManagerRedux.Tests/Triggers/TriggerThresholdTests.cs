@@ -228,25 +228,6 @@ internal sealed class TriggerThresholdTests
         );
 
     [Test]
-    public static void SetAllMaterialsAllowedUsesTheParentFilter()
-    {
-        var parentFilter = ThingFilter.CreateOnlyEverStorableThingFilter();
-        var thresholdFilter = Trigger_Threshold.CreateThresholdFilter(() => { });
-
-        WindowTriggerThresholdDetails.SetAllMaterialsAllowed(thresholdFilter, parentFilter);
-
-        Expect.IsTrue(parentFilter.AllowedThingDefs.Any());
-        Expect.IsTrue(
-            parentFilter.AllowedThingDefs.All(thresholdFilter.Allows),
-            "Every item allowed by the parent filter should be allowed by the threshold filter."
-        );
-        Expect.IsTrue(
-            thresholdFilter.AllowedThingDefs.All(parentFilter.Allows),
-            "The action must not allow items outside the parent filter."
-        );
-    }
-
-    [Test]
     public static void TurningAllowAnyThresholdOnResetsTheParentFilter() =>
         Expect.AreEqual(
             (true, false),

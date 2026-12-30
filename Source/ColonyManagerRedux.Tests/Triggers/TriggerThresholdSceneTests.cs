@@ -172,17 +172,43 @@ internal sealed class TriggerThresholdSceneTests
     }
 
     [Test]
-    public static void AllowsBuildingsFollowsTheThresholdFilter()
+    public static void IgnoreFilterWhenAlwaysActiveBypassesTheSelectedFilterAndInvalidatesCount()
+    {
+        using var scene = new ManagerScene();
+        var stockpile = scene.AddStockpile(scene.Cells(2, 1));
+        var cells = stockpile.Cells.ToList();
+        _ = scene.SpawnThing(ThingDefOf.Steel, cells[0], 60);
+        _ = scene.SpawnThing(ThingDefOf.Silver, cells[1], 25);
+        var trigger = AddSteelTrigger(scene, stockpile, out _);
+        trigger.CountAllOnMap = false;
+        trigger.Op = Trigger_Threshold.Ops.LowerThan;
+        trigger.IgnoreFilterWhenAlwaysActive = true;
+
+        // Normal threshold mode still uses the manually selected steel-only filter.
+        Expect.AreEqual(60, trigger.GetCurrentCount());
+
+        // Always-active mode uses all items accepted by the parent filter instead.
+        trigger.Op = Trigger_Threshold.Ops.NoThreshold;
+        Expect.AreEqual(85, trigger.GetCurrentCount());
+
+        // Returning to a real threshold restores the original item selection.
+        trigger.Op = Trigger_Threshold.Ops.LowerThan;
+        Expect.AreEqual(60, trigger.GetCurrentCount());
+    }
+
+    [Test]
+    public static void AllowsBuildingsFollowsTheEffectiveCountFilter()
     {
         using var scene = new ManagerScene();
         var trigger = AddTrigger(scene, out _);
         trigger.ThresholdFilter.SetAllow(ThingDefOf.Steel, true);
         Expect.IsFalse(trigger.AllowsBuildings);
 
-        trigger.ThresholdFilter.SetAllow(ThingDefOf.Bed, true);
+        trigger.Op = Trigger_Threshold.Ops.NoThreshold;
+        trigger.IgnoreFilterWhenAlwaysActive = true;
         Expect.IsTrue(trigger.AllowsBuildings);
 
-        trigger.ThresholdFilter.SetAllow(ThingDefOf.Bed, false);
+        trigger.Op = Trigger_Threshold.Ops.LowerThan;
         Expect.IsFalse(trigger.AllowsBuildings);
     }
 
@@ -323,6 +349,21 @@ internal sealed class TriggerThresholdSceneTests
         var loaded = LoadTrigger(scene, xml);
 
         Expect.AreEqual(Trigger_Threshold.Ops.NoThreshold, loaded!.Op);
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public static void IgnoreFilterWhenAlwaysActiveIsSavedAndLoaded(bool enabled)
+    {
+        using var scene = new ManagerScene();
+        var trigger = AddTrigger(scene, out var job);
+        trigger.Op = Trigger_Threshold.Ops.NoThreshold;
+        trigger.IgnoreFilterWhenAlwaysActive = enabled;
+
+        var (xml, _) = SaveTriggerJob(scene, trigger, job);
+        var loaded = LoadTrigger(scene, xml);
+
+        Expect.AreEqual(enabled, loaded!.IgnoreFilterWhenAlwaysActive);
     }
 
     [Test]

@@ -166,6 +166,26 @@ public sealed class Trigger_Threshold : Trigger
             if (allowAnyThreshold)
             {
                 ParentFilter = ThingFilter.CreateOnlyEverStorableThingFilter();
+                InvalidateCount();
+            }
+        }
+    }
+
+    private bool ignoreFilterWhenAlwaysActive;
+
+    /// <summary>
+    /// Gets or sets whether an always-active job counts every item accepted by its parent filter,
+    /// ignoring the manually selected threshold filter.
+    /// </summary>
+    public bool IgnoreFilterWhenAlwaysActive
+    {
+        get => ignoreFilterWhenAlwaysActive;
+        set
+        {
+            if (ignoreFilterWhenAlwaysActive != value)
+            {
+                ignoreFilterWhenAlwaysActive = value;
+                InvalidateCount();
             }
         }
     }
@@ -214,7 +234,7 @@ public sealed class Trigger_Threshold : Trigger
     /// <see cref="CountInstalledBuildings"/> can affect the count.
     /// </summary>
     public bool AllowsBuildings =>
-        _allowsBuildings ??= ThresholdFilter.AllowedThingDefs.Any(def =>
+        _allowsBuildings ??= CountFilter.AllowedThingDefs.Any(def =>
             def?.category == ThingCategory.Building
         );
 
@@ -239,8 +259,13 @@ public sealed class Trigger_Threshold : Trigger
         get => op;
         set
         {
+            var wasIgnoringFilter = !HasThreshold && ignoreFilterWhenAlwaysActive;
             op = value;
             _hasReportedIncorrectOperator = false;
+            if (wasIgnoringFilter != (!HasThreshold && ignoreFilterWhenAlwaysActive))
+            {
+                InvalidateCount();
+            }
         }
     }
 
@@ -349,6 +374,12 @@ public sealed class Trigger_Threshold : Trigger
     /// Gets the filter used to determine which things are counted toward the threshold.
     /// </summary>
     public ThingFilter ThresholdFilter => thresholdFilter;
+
+    // The parent filter is the complete set of items eligible for this job. In always-active
+    // mode, the optional override bypasses only the player's narrower threshold selection.
+    private ThingFilter CountFilter =>
+        !HasThreshold && IgnoreFilterWhenAlwaysActive ? ParentFilter : ThresholdFilter;
+
     private readonly CachedValue<int> _cachedCurrentCount = new(0, updated: false);
 
     // Schedules the display's refreshes of an expired count; its own value is unused, since a
@@ -448,7 +479,7 @@ public sealed class Trigger_Threshold : Trigger
 
     private bool TryCountCurrentItemsOnMap(out int count, out AggregateException? failure) =>
         Job.Manager.map.TryCountProducts(
-            ThresholdFilter,
+            CountFilter,
             out count,
             out failure,
             stockpile,
@@ -590,7 +621,7 @@ public sealed class Trigger_Threshold : Trigger
     /// <returns>A coroutine for updating the count.</returns>
     public Coroutine GetCurrentCountCoroutine(Boxed<int> count) =>
         Job.Manager.map.CountProductsCoroutine(
-            ThresholdFilter,
+            CountFilter,
             count,
             stockpile,
             CountAllOnMap,
@@ -616,7 +647,7 @@ public sealed class Trigger_Threshold : Trigger
     /// <summary>
     /// Gets whether the trigger is valid (at least one allowed def in the filter).
     /// </summary>
-    public bool IsValid => ThresholdFilter.AllowedDefCount > 0;
+    public bool IsValid => CountFilter.AllowedDefCount > 0;
 
     /// <summary>
     /// Gets the string representation of the current operation.
@@ -888,6 +919,7 @@ public sealed class Trigger_Threshold : Trigger
         }
         if (currentAllowAnyThreshold != allowAnyThreshold)
         {
+            InvalidateCount();
             AllowAnyThresholdChanged?.Invoke();
         }
         if (disallowAllOutsideParent)
@@ -1032,6 +1064,15 @@ public sealed class Trigger_Threshold : Trigger
         Scribe_Values.Look(ref targetCount, "count");
         Scribe_Values.Look(ref maxUpperThreshold, "maxUpperThreshold");
         Scribe_Values.Look(ref op, "operator");
+        var wasIgnoringFilter = !HasThreshold && ignoreFilterWhenAlwaysActive;
+        Scribe_Values.Look(ref ignoreFilterWhenAlwaysActive, "ignoreFilterWhenAlwaysActive");
+        if (
+            Scribe.mode == LoadSaveMode.PostLoadInit
+            && wasIgnoringFilter != (!HasThreshold && ignoreFilterWhenAlwaysActive)
+        )
+        {
+            InvalidateCount();
+        }
         Scribe_Deep.Look(
             ref thresholdFilter,
             "thresholdFilter",
