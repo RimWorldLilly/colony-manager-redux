@@ -722,7 +722,7 @@ public static class Utilities
     )
     {
         var labelWidth =
-            width - SmallIconSize - (3 * margin) - (expensive ? size + margin : 0f);
+            width - size - (3 * margin) - (expensive ? size + margin : 0f);
         var labelHeight = Text.CalcHeight(label, Mathf.Max(1f, labelWidth));
         var height = Mathf.Max(labelHeight, ListEntryHeight);
         var toggleRect = new Rect(pos.x, pos.y, width, height);
