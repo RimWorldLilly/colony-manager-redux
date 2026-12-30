@@ -261,6 +261,10 @@ internal sealed class ManagerJob_Forestry
                 }
             }
         )
+        .Seed(
+            s => s.DefaultIgnoreFilterWhenAlwaysActive,
+            (j, v) => j.TriggerThreshold.IgnoreFilterWhenAlwaysActive = v
+        )
         .Custom(s => s.DefaultAllowedPlants)
         .Custom(s => s.DefaultInvertTargetFilter)
         .Custom(s => s.DefaultAllowAllTargets);

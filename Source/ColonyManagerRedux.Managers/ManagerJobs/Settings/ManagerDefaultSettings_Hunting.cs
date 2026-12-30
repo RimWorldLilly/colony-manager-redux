@@ -24,6 +24,7 @@ internal sealed class ManagerDefaultSettings_Hunting : ManagerDefaultSettings
     public bool DefaultInvertTargetFilter;
     public bool DefaultAllowAllTargets;
     public bool DefaultNoThreshold;
+    public bool DefaultIgnoreFilterWhenAlwaysActive;
 
     private readonly QuickSearchWidget _animalSearch = new();
     private List<PawnKindDef>? _availableAnimals;
@@ -83,6 +84,16 @@ internal sealed class ManagerDefaultSettings_Hunting : ManagerDefaultSettings
             LanguageData.Threshold.NoThreshold.Tip,
             ref DefaultNoThreshold
         );
+        if (DefaultNoThreshold)
+        {
+            Utilities.DrawToggle(
+                ref pos,
+                width,
+                LanguageData.Threshold.IgnoreFilterWhenAlwaysActive.Self,
+                LanguageData.Threshold.IgnoreFilterWhenAlwaysActive.Tip,
+                ref DefaultIgnoreFilterWhenAlwaysActive
+            );
+        }
         pos.y += DrawAllowWeirdMeat(pos, width);
 
         return pos.y - start.y;
@@ -254,6 +265,11 @@ internal sealed class ManagerDefaultSettings_Hunting : ManagerDefaultSettings
         Scribe_Values.Look(ref DefaultInvertTargetFilter, "defaultInvertTargetFilter", false);
         Scribe_Values.Look(ref DefaultAllowAllTargets, "defaultAllowAllTargets", false);
         Scribe_Values.Look(ref DefaultNoThreshold, "defaultNoThreshold", false);
+        Scribe_Values.Look(
+            ref DefaultIgnoreFilterWhenAlwaysActive,
+            "defaultIgnoreFilterWhenAlwaysActive",
+            false
+        );
 
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
         {

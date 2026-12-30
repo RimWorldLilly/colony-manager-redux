@@ -440,6 +440,10 @@ internal sealed class ManagerJob_Mining
                 }
             }
         )
+        .Seed(
+            s => s.DefaultIgnoreFilterWhenAlwaysActive,
+            (j, v) => j.TriggerThreshold.IgnoreFilterWhenAlwaysActive = v
+        )
         .Custom(s => s.DefaultAllowedMinerals)
         .Custom(s => s.DefaultAllowedBuildings)
         .Custom(s => s.DefaultInvertTargetFilter)

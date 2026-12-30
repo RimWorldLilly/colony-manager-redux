@@ -294,6 +294,10 @@ internal sealed class ManagerJob_Hunting
                 }
             }
         )
+        .Seed(
+            s => s.DefaultIgnoreFilterWhenAlwaysActive,
+            (j, v) => j.TriggerThreshold.IgnoreFilterWhenAlwaysActive = v
+        )
         .Custom(s => s.DefaultAllowedMeatAnimals)
         .Custom(s => s.DefaultAllowedLeatherAnimals)
         .Custom(s => s.DefaultInvertTargetFilter)

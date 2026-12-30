@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add the "Ignore item filter while always active" option to the Job Defaults settings for Foraging, Forestry, Hunting and Mining, and apply it to newly created jobs.
+
 - Add an option to the Always active threshold details window to ignore the selected item filter and count all items eligible for the job, while preserving the saved filter selection for later threshold use.
 
 ### Fixed

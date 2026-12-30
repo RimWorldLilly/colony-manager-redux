@@ -17,6 +17,7 @@ internal sealed class ManagerDefaultSettings_Forestry : ManagerDefaultSettings
     public bool DefaultInvertTargetFilter;
     public bool DefaultAllowAllTargets;
     public bool DefaultNoThreshold;
+    public bool DefaultIgnoreFilterWhenAlwaysActive;
 
     private readonly QuickSearchWidget _plantSearch = new();
     private List<ThingDef>? _availablePlants;
@@ -84,6 +85,16 @@ internal sealed class ManagerDefaultSettings_Forestry : ManagerDefaultSettings
             LanguageData.Threshold.NoThreshold.Tip,
             ref DefaultNoThreshold
         );
+        if (DefaultNoThreshold)
+        {
+            Utilities.DrawToggle(
+                ref pos,
+                width,
+                LanguageData.Threshold.IgnoreFilterWhenAlwaysActive.Self,
+                LanguageData.Threshold.IgnoreFilterWhenAlwaysActive.Tip,
+                ref DefaultIgnoreFilterWhenAlwaysActive
+            );
+        }
         return pos.y - start.y;
     }
 
@@ -186,6 +197,11 @@ internal sealed class ManagerDefaultSettings_Forestry : ManagerDefaultSettings
         Scribe_Values.Look(ref DefaultInvertTargetFilter, "defaultInvertTargetFilter", false);
         Scribe_Values.Look(ref DefaultAllowAllTargets, "defaultAllowAllTargets", false);
         Scribe_Values.Look(ref DefaultNoThreshold, "defaultNoThreshold", false);
+        Scribe_Values.Look(
+            ref DefaultIgnoreFilterWhenAlwaysActive,
+            "defaultIgnoreFilterWhenAlwaysActive",
+            false
+        );
 
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
         {
