@@ -2912,7 +2912,7 @@ internal sealed partial class ManagerJob_Livestock
                 Scribe.mode == LoadSaveMode.Saving
                     ? [.. TrainableDefs.Where(def => TrainingTargets[def])]
                     : null;
-            Scribe_Collections.Look(ref enabledTargets, "enabledTargets", LookMode.Def);
+            Utilities.Scribe_DefList(ref enabledTargets, "enabledTargets");
 
             if (Scribe.mode != LoadSaveMode.LoadingVars)
             {

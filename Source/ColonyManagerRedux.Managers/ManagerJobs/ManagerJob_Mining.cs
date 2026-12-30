@@ -891,8 +891,8 @@ internal sealed class ManagerJob_Mining
     {
         base.ExposeData();
 
-        Scribe_Collections.Look(ref AllowedMinerals, "allowedMinerals", LookMode.Def);
-        Scribe_Collections.Look(ref AllowedBuildings, "allowedBuildings", LookMode.Def);
+        Utilities.Scribe_DefSet(ref AllowedMinerals, "allowedMinerals");
+        Utilities.Scribe_DefSet(ref AllowedBuildings, "allowedBuildings");
         Scribe_Values.Look(
             ref _mineralsLockedToMap,
             "mineralsLockedToMap",

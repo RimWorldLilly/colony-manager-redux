@@ -1475,16 +1475,11 @@ internal sealed class ManagerJob_Production
         Scribe_Values.Look(ref InvertWorkbenchArea, "invertWorkbenchArea");
         Scribe_Values.Look(ref AllowedSkillRange, "allowedSkillRange", new IntRange(0, 20));
         Scribe_Values.Look(ref IngredientSearchRadius, "ingredientSearchRadius", 999f);
-        Scribe_Collections.Look(ref AllowedIngredients, "allowedIngredients", LookMode.Def);
+        Utilities.Scribe_DefSet(ref AllowedIngredients, "allowedIngredients");
         Scribe_Values.Look(ref Sync, "sync", Utilities.SyncDirection.AllowedToFilter);
         Scribe_Values.Look(ref SyncFilterAndAllowed, "syncFilterAndAllowed", true);
         Scribe_Values.Look(ref ConsumeSurplusPerIngredient, "consumeSurplusPerIngredient");
-        Scribe_Collections.Look(
-            ref ReservedStockOverrides,
-            "reservedStockOverrides",
-            LookMode.Def,
-            LookMode.Value
-        );
+        Utilities.Scribe_DefKeyDictionary(ref ReservedStockOverrides, "reservedStockOverrides");
         ReservedStockOverrides ??= [];
         Scribe_Defs.Look(ref StoreMode, "storeMode");
         StoreMode ??= BillStoreModeDefOf.BestStockpile;

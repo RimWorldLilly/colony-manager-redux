@@ -1759,6 +1759,70 @@ public static class Utilities
         IsInAllowedArea(area != null, area?.ActiveCells.Contains(position) ?? false, invert);
 
     /// <summary>
+    /// Scribes a list of definitions by name, silently skipping definitions that are not present
+    /// in the current mod set.
+    /// </summary>
+    public static void Scribe_DefList<T>(ref List<T>? defs, string label)
+        where T : Def
+    {
+        List<string>? defNames =
+            Scribe.mode == LoadSaveMode.Saving ? defs?.Select(def => def.defName).ToList() : null;
+        Scribe_Collections.Look(ref defNames, label, LookMode.Value);
+
+        if (Scribe.mode == LoadSaveMode.LoadingVars && defNames != null)
+        {
+            defs = [
+                .. defNames.Select(DefDatabase<T>.GetNamedSilentFail).OfType<T>(),
+            ];
+        }
+    }
+
+    /// <summary>
+    /// Scribes a set of definitions by name, silently skipping definitions that are not present
+    /// in the current mod set.
+    /// </summary>
+    public static void Scribe_DefSet<T>(ref HashSet<T> defs, string label)
+        where T : Def
+    {
+        List<T>? values = Scribe.mode == LoadSaveMode.Saving ? [.. (defs ?? [])] : null;
+        Scribe_DefList(ref values, label);
+
+        if (Scribe.mode == LoadSaveMode.LoadingVars)
+        {
+            defs = values?.ToHashSet() ?? [];
+        }
+    }
+
+    /// <summary>
+    /// Scribes a dictionary with definition keys by name, silently skipping entries whose
+    /// definitions are not present in the current mod set.
+    /// </summary>
+    public static void Scribe_DefKeyDictionary<TDef, TValue>(
+        ref Dictionary<TDef, TValue> values,
+        string label
+    )
+        where TDef : Def
+    {
+        Dictionary<string, TValue>? defNames =
+            Scribe.mode == LoadSaveMode.Saving
+                ? values?.ToDictionary(entry => entry.Key.defName, entry => entry.Value)
+                : null;
+        Scribe_Collections.Look(ref defNames, label, LookMode.Value, LookMode.Value);
+
+        if (Scribe.mode == LoadSaveMode.LoadingVars)
+        {
+            values = [];
+            foreach (var (defName, value) in defNames ?? [])
+            {
+                if (DefDatabase<TDef>.GetNamedSilentFail(defName) is { } def)
+                {
+                    values[def] = value;
+                }
+            }
+        }
+    }
+
+    /// <summary>
     /// Serializes and deserializes an <see cref="Area"/> reference by its label using the provided <see cref="AreaManager"/>.
     /// </summary>
     /// <param name="area">The area reference to be scribed.</param>

@@ -522,8 +522,8 @@ internal sealed class ManagerJob_Hunting
 
         // settings
         Scribe_Values.Look(ref _targetResource, "targetResource", HuntingTargetResource.Meat);
-        Scribe_Collections.Look(ref _allowedAnimalsMeat, "allowedAnimals", LookMode.Def);
-        Scribe_Collections.Look(ref _allowedAnimalsLeather, "allowedAnimalsLeather", LookMode.Def);
+        Utilities.Scribe_DefSet(ref _allowedAnimalsMeat, "allowedAnimals");
+        Utilities.Scribe_DefSet(ref _allowedAnimalsLeather, "allowedAnimalsLeather");
         Scribe_Values.Look(ref SyncFilterAndAllowed, "syncFilterAndAllowed", true);
         Scribe_Values.Look(ref _unforbidCorpses, "unforbidCorpses", true);
         Scribe_Values.Look(ref _unforbidAllCorpses, "unforbidAllCorpses", true);
