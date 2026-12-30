@@ -177,7 +177,10 @@ internal sealed class ManagerJob_Forestry
     protected override string DesignationTargetLabel => LanguageData.Forestry.Logs.Tree;
     protected override string DesignationTargetsLabel => LanguageData.Forestry.Logs.Trees;
 
-    protected override int YieldOf(Plant target) => target.YieldNow();
+    protected override int YieldOf(Plant target) =>
+        TriggerThreshold.AllowsForCount(target.def.plant?.harvestedThingDef)
+            ? target.YieldNow()
+            : 0;
 
     internal MultiTickCachedValue<int> CachedCurrentDesignatedCount { get; }
 
@@ -454,7 +457,7 @@ internal sealed class ManagerJob_Forestry
                 continue;
             }
 
-            count.Value += plant.YieldNow();
+            count.Value += YieldOf(plant);
         }
     }
 

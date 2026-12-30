@@ -816,6 +816,13 @@ internal sealed class ManagerJob_Production
         TriggerThreshold.SettingsChanged = Notify_ThresholdFilterChanged;
     }
 
+    public override void PostMake()
+    {
+        base.PostMake();
+        TriggerThreshold.IgnoreFilterWhenAlwaysActive =
+            ManagerSettings.DefaultIgnoreFilterWhenAlwaysActive;
+    }
+
     /// <summary>
     /// Whether <see cref="ProductionMode.ConsumeSurplus"/>'s trigger filter has already been
     /// seeded once (from <see cref="Recipe"/>'s raw-material ingredients) for the current

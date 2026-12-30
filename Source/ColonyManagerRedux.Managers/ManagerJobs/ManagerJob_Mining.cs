@@ -828,7 +828,7 @@ internal sealed class ManagerJob_Mining
 
     public bool Counted(ThingDefCountClass thingDefCount) => Counted(thingDefCount.thingDef);
 
-    public bool Counted(ThingDef thingDef) => TriggerThreshold.ThresholdFilter.Allows(thingDef);
+    public bool Counted(ThingDef thingDef) => TriggerThreshold.AllowsForCount(thingDef);
 
     public string DesignationLabel(Designation designation)
     {
@@ -1433,7 +1433,7 @@ internal sealed class ManagerJob_Mining
         && target.def.resourcesFractionWhenDeconstructed > 0
         && target
             .def.CostListAdjusted(target.Stuff)
-            .Any(tc => TriggerThreshold.ThresholdFilter.Allows(tc.thingDef));
+            .Any(tc => TriggerThreshold.AllowsForCount(tc.thingDef));
 
     public bool IsRelevantMiningTarget(Mineable target) => GetCountInMineral(target) > 0;
 

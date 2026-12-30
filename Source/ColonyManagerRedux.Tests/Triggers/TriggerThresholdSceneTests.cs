@@ -186,10 +186,14 @@ internal sealed class TriggerThresholdSceneTests
 
         // Normal threshold mode still uses the manually selected steel-only filter.
         Expect.AreEqual(60, trigger.GetCurrentCount());
+        Expect.IsTrue(trigger.AllowsForCount(ThingDefOf.Steel));
+        Expect.IsFalse(trigger.AllowsForCount(ThingDefOf.Silver));
 
         // Always-active mode uses all items accepted by the parent filter instead.
         trigger.Op = Trigger_Threshold.Ops.NoThreshold;
         Expect.AreEqual(85, trigger.GetCurrentCount());
+        Expect.IsTrue(trigger.AllowsForCount(ThingDefOf.Steel));
+        Expect.IsTrue(trigger.AllowsForCount(ThingDefOf.Silver));
 
         // Returning to a real threshold restores the original item selection.
         trigger.Op = Trigger_Threshold.Ops.LowerThan;

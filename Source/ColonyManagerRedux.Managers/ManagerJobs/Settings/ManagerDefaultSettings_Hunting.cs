@@ -84,16 +84,13 @@ internal sealed class ManagerDefaultSettings_Hunting : ManagerDefaultSettings
             LanguageData.Threshold.NoThreshold.Tip,
             ref DefaultNoThreshold
         );
-        if (DefaultNoThreshold)
-        {
-            Utilities.DrawToggle(
-                ref pos,
-                width,
-                LanguageData.Threshold.IgnoreFilterWhenAlwaysActive.Self,
-                LanguageData.Threshold.IgnoreFilterWhenAlwaysActive.Tip,
-                ref DefaultIgnoreFilterWhenAlwaysActive
-            );
-        }
+        Utilities.DrawToggle(
+            ref pos,
+            width,
+            LanguageData.Threshold.IgnoreFilterWhenAlwaysActive.Self,
+            LanguageData.Threshold.IgnoreFilterWhenAlwaysActive.Tip,
+            ref DefaultIgnoreFilterWhenAlwaysActive
+        );
         pos.y += DrawAllowWeirdMeat(pos, width);
 
         return pos.y - start.y;

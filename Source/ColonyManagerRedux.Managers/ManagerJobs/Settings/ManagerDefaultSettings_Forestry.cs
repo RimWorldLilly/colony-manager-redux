@@ -85,16 +85,13 @@ internal sealed class ManagerDefaultSettings_Forestry : ManagerDefaultSettings
             LanguageData.Threshold.NoThreshold.Tip,
             ref DefaultNoThreshold
         );
-        if (DefaultNoThreshold)
-        {
-            Utilities.DrawToggle(
-                ref pos,
-                width,
-                LanguageData.Threshold.IgnoreFilterWhenAlwaysActive.Self,
-                LanguageData.Threshold.IgnoreFilterWhenAlwaysActive.Tip,
-                ref DefaultIgnoreFilterWhenAlwaysActive
-            );
-        }
+        Utilities.DrawToggle(
+            ref pos,
+            width,
+            LanguageData.Threshold.IgnoreFilterWhenAlwaysActive.Self,
+            LanguageData.Threshold.IgnoreFilterWhenAlwaysActive.Tip,
+            ref DefaultIgnoreFilterWhenAlwaysActive
+        );
         return pos.y - start.y;
     }
 

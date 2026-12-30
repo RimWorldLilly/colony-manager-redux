@@ -380,6 +380,13 @@ public sealed class Trigger_Threshold : Trigger
     private ThingFilter CountFilter =>
         !HasThreshold && IgnoreFilterWhenAlwaysActive ? ParentFilter : ThresholdFilter;
 
+    /// <summary>
+    /// Whether a definition is included in the effective resource count for this trigger. In
+    /// always-active mode this follows the parent filter when the item-filter bypass is enabled.
+    /// </summary>
+    public bool AllowsForCount(ThingDef? thingDef) =>
+        thingDef != null && CountFilter.Allows(thingDef);
+
     private readonly CachedValue<int> _cachedCurrentCount = new(0, updated: false);
 
     // Schedules the display's refreshes of an expired count; its own value is unused, since a
@@ -925,6 +932,19 @@ public sealed class Trigger_Threshold : Trigger
         if (disallowAllOutsideParent)
         {
             ThresholdFilter.SetDisallowAll(ParentFilter.AllowedThingDefs);
+        }
+
+        if (!HasThreshold)
+        {
+            var ignoreFilter = IgnoreFilterWhenAlwaysActive;
+            Utilities.DrawToggle(
+                ref cur,
+                width,
+                LanguageData.Threshold.IgnoreFilterWhenAlwaysActive.Self,
+                LanguageData.Threshold.IgnoreFilterWhenAlwaysActive.Tip,
+                ref ignoreFilter
+            );
+            IgnoreFilterWhenAlwaysActive = ignoreFilter;
         }
 
         // var iconRect = new Rect(

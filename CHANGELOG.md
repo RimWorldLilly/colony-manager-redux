@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Move the always-active item-filter bypass into the main threshold settings and use the effective count filter for target-yield calculations in Foraging, Forestry, Hunting, Mining, and Production.
+
 - Keep the default `Count all on map` threshold option visible and clickable when its localized label wraps onto multiple lines; calculate toggle height using the actual label width, including the performance icon.
 
 - Resolve saved job target definitions by name and silently skip entries supplied by inactive mods, so missing PawnKindDef and ThingDef targets no longer prevent job-template imports.
@@ -17,9 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Add the "Ignore item filter while always active" option to the Job Defaults settings for Foraging, Forestry, Hunting and Mining, and apply it to newly created jobs.
+- Keep the "Ignore item filter while always active" default configurable for Foraging, Forestry, Hunting, and Mining, and add the same default to the Production mod settings.
 
-- Add an option to the Always active threshold details window to ignore the selected item filter and count all items eligible for the job, while preserving the saved filter selection for later threshold use.
+- Add the always-active item-filter bypass to the main threshold settings, while preserving the saved filter selection for later threshold use.
 
 ### Fixed
 

@@ -67,6 +67,21 @@ internal sealed class ManagerJobMiningTargetSceneTests
     }
 
     [Test]
+    public static void AlwaysActiveCanMineWhenTheThresholdFilterHasNoSelections()
+    {
+        using var scene = new ManagerScene();
+        var job = scene.AddMiningJob();
+        var vein = SpawnVein(scene);
+
+        job.TriggerThreshold.Op = Trigger_Threshold.Ops.NoThreshold;
+        job.TriggerThreshold.IgnoreFilterWhenAlwaysActive = true;
+        job.TriggerThreshold.ThresholdFilter.SetDisallowAll();
+
+        Expect.IsTrue(job.IsValidMiningTarget(vein));
+        Expect.IsTrue(job.GetCountInMineral(vein) > 0);
+    }
+
+    [Test]
     public static void DesignatedVeinIsOnlyValidWhenDesignatedTargetsAreIncluded()
     {
         using var scene = new ManagerScene();

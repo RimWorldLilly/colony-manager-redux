@@ -30,29 +30,6 @@ public class WindowTriggerThresholdDetails(Trigger_Threshold trigger) : Window
         var contentRect = new Rect(inRect.ContractedBy(6f));
         var filterTop = contentRect.yMin;
 
-        // An always-active job has no threshold condition, but the item filter still controls
-        // the current-count display. Let the player ignore that filter without changing its
-        // selections, so they can restore the previous selection if they enable a threshold later.
-        if (!_trigger.HasThreshold)
-        {
-            var ignoreFilterRect = new Rect(
-                contentRect.xMin,
-                contentRect.yMin,
-                contentRect.width,
-                Constants.ListEntryHeight
-            );
-            var ignoreFilter = _trigger.IgnoreFilterWhenAlwaysActive;
-            Utilities.DrawToggle(
-                ignoreFilterRect,
-                LanguageData.Threshold.IgnoreFilterWhenAlwaysActive.Self,
-                LanguageData.Threshold.IgnoreFilterWhenAlwaysActive.Tip,
-                ref ignoreFilter,
-                leaveRoomForAdditionalIcon: false
-            );
-            _trigger.IgnoreFilterWhenAlwaysActive = ignoreFilter;
-            filterTop = ignoreFilterRect.yMax + Margin;
-        }
-
         // Reserve space for the filter, stockpile selector, and threshold controls.
         var filterHeight = contentRect.yMax
             - filterTop

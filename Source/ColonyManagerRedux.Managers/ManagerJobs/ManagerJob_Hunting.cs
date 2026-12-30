@@ -1102,6 +1102,18 @@ internal sealed class ManagerJob_Hunting
             return false;
         }
 
+        return TriggerThreshold.AllowsForCount(resourceDef);
+    }
+
+    // Keep the manually selected filter for the UI's filter-to-animal synchronization. The
+    // effective count filter above may deliberately bypass it while the job is always active.
+    private bool IsSelectedResource(PawnKindDef pawnKindDef)
+    {
+        if (!TryGetTargetResourceDef(pawnKindDef, out var resourceDef))
+        {
+            return false;
+        }
+
         return TriggerThreshold.ThresholdFilter.Allows(resourceDef!);
     }
 
@@ -1202,7 +1214,7 @@ internal sealed class ManagerJob_Hunting
 
         foreach (var pawnKindDef in AllAnimals)
         {
-            _ = IsCountedResource(pawnKindDef)
+            _ = IsSelectedResource(pawnKindDef)
                 ? AllowedAnimals.Add(pawnKindDef)
                 : AllowedAnimals.Remove(pawnKindDef);
         }

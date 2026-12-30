@@ -194,7 +194,10 @@ internal sealed class ManagerJob_Foraging
         }
     }
 
-    protected override int YieldOf(Plant target) => GetYieldSafely(target);
+    protected override int YieldOf(Plant target) =>
+        TriggerThreshold.AllowsForCount(target.def.plant?.harvestedThingDef)
+            ? GetYieldSafely(target)
+            : 0;
 
     internal MultiTickCachedValue<int> CachedCurrentDesignatedCount { get; }
 
@@ -348,7 +351,7 @@ internal sealed class ManagerJob_Foraging
 
             if (!plant.def.TrySpecialDesigationCount(count))
             {
-                count.Value += GetYieldSafely(plant);
+                count.Value += YieldOf(plant);
             }
         }
     }

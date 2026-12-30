@@ -18,6 +18,11 @@ internal sealed class ManagerSettings_Production : ManagerSettings
     /// </summary>
     public Dictionary<ThingDef, int> ReservedStock = [];
 
+    /// <summary>
+    /// Whether newly created production jobs ignore the selected item filter while always active.
+    /// </summary>
+    public bool DefaultIgnoreFilterWhenAlwaysActive;
+
     // Transient per-row text buffers for the amount fields below, keyed by ThingDef so a
     // partially typed value survives redraws without needing a control-name lookup per row.
     private readonly Dictionary<ThingDef, string> _inputBuffers = [];
@@ -38,7 +43,26 @@ internal sealed class ManagerSettings_Production : ManagerSettings
             DrawReservedStock,
             LanguageData.Production.ReservedStock.Self
         );
+        Widgets_Section.Section(
+            ref position,
+            width,
+            DrawDefaultThresholdSettings,
+            LanguageData.ManagerSettings.DefaultThresholdSettings
+        );
         Widgets_Section.EndSectionColumn("Production.Settings", position);
+    }
+
+    private float DrawDefaultThresholdSettings(Vector2 pos, float width)
+    {
+        var start = pos;
+        Utilities.DrawToggle(
+            ref pos,
+            width,
+            LanguageData.Threshold.IgnoreFilterWhenAlwaysActive.Self,
+            LanguageData.Threshold.IgnoreFilterWhenAlwaysActive.Tip,
+            ref DefaultIgnoreFilterWhenAlwaysActive
+        );
+        return pos.y - start.y;
     }
 
     private float DrawReservedStock(Vector2 pos, float width)
@@ -131,5 +155,10 @@ internal sealed class ManagerSettings_Production : ManagerSettings
 
         Scribe_Collections.Look(ref ReservedStock, "reservedStock", LookMode.Def, LookMode.Value);
         ReservedStock ??= [];
+        Scribe_Values.Look(
+            ref DefaultIgnoreFilterWhenAlwaysActive,
+            "defaultIgnoreFilterWhenAlwaysActive",
+            false
+        );
     }
 }

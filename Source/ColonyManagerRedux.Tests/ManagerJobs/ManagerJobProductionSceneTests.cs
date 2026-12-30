@@ -56,6 +56,21 @@ internal sealed class ManagerJobProductionSceneTests
     }
 
     [Test]
+    public static void NewJobsInheritTheAlwaysActiveFilterDefaultFromModSettings()
+    {
+        using var scene = new ManagerScene();
+        var productionDef = DefDatabase<ManagerDef>.GetNamed("CM_ProductionManager");
+        var settings = ColonyManagerReduxMod.Settings.ManagerSettingsFor<ManagerSettings_Production>(
+            productionDef
+        )!;
+        settings.DefaultIgnoreFilterWhenAlwaysActive = true;
+
+        var job = scene.AddJob<ManagerJob_Production>("CM_ProductionManager");
+
+        Expect.IsTrue(job.TriggerThreshold.IgnoreFilterWhenAlwaysActive);
+    }
+
+    [Test]
     public static void UnmetTargetAddsAManagedBillWithTheJobsSettings()
     {
         using var scene = new ManagerScene();
