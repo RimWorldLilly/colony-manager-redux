@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Alexander Krivács Schrøder
 
 using System.Diagnostics.CodeAnalysis;
+using ColonyManagerRedux.Managers;
 using DevTools.Testing;
 
 namespace ColonyManagerRedux.Tests;
@@ -23,6 +24,18 @@ internal sealed class ManagerJobScribeTests
             IsSuspended = true,
             State = ManagerJobState.Completed,
         };
+
+    [Test]
+    public static void ForagingThresholdSyncSettingSurvivesSaveLoad()
+    {
+        using var scene = new ManagerScene();
+        var job = scene.AddJob<ManagerJob_Foraging>();
+        job.SyncFilterAndAllowed = false;
+
+        var loaded = ScribeRoundTrip.RoundTripJobs(scene.Manager, [job]);
+
+        Expect.IsFalse(((ManagerJob_Foraging)loaded[0]).SyncFilterAndAllowed);
+    }
 
     [Test]
     public static void SameGameRoundTripKeepsStateIdentityAndManager()

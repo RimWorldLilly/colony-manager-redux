@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Persist the Foraging job's threshold/filter synchronization toggle so a disabled setting stays disabled after reloading a save.
+
 - Add an `Allow all targets` checkbox to the in-game target lists for Foraging, Forestry, Hunting and both Mining target groups; it applies to every available target independently of the active search filter.
 
 - Add a shared `Allow all materials` button to threshold details, available from every manager tab. It enables all items permitted by that job's parent filter without allowing non-storable or unrelated definitions.
