@@ -8,7 +8,7 @@
     <supportedVersions>
         <li>1.7</li>
     </supportedVersions>
-    <modVersion>0.29.0</modVersion>
+    <modVersion>0.29.1421</modVersion>
     <modDependencies>
         <li>
             <packageId>brrainz.harmony</packageId>
@@ -26,7 +26,9 @@
             <packageId>Lilly.Framework</packageId>
             <displayName>Lilly Framework</displayName>
             <downloadUrl>https://github.com/RimWorldLilly/Lilly-Framework</downloadUrl>
-        </li>
+        
+      <steamWorkshopUrl>steam://url/CommunityFilePage/3863028579</steamWorkshopUrl>
+    </li>
     </modDependencies>
     <loadAfter>
         <li>ludeon.rimworld</li>
