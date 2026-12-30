@@ -914,10 +914,20 @@ internal sealed class ManagerDefaultSettings_Livestock : ManagerDefaultSettings
         defaults = new() { settings = this };
     }
 
+    /// <summary>
+    /// Keeps only pawn kinds with a valid animal race definition. Null or incomplete entries can
+    /// remain in DefDatabase after other mods are removed or disabled.
+    /// </summary>
+    internal static IEnumerable<PawnKindDef> FilterAnimalPawnKindDefs(
+        IEnumerable<PawnKindDef?> pawnKindDefs
+    ) =>
+        pawnKindDefs
+            .Where(pawnKindDef => pawnKindDef?.RaceProps?.Animal == true)
+            .Select(pawnKindDef => pawnKindDef!);
+
     private List<PawnKindDef> PawnKindDefs =>
         field ??= [
-            .. DefDatabase<PawnKindDef>
-                .AllDefs.Where(p => p.RaceProps.Animal)
+            .. FilterAnimalPawnKindDefs(DefDatabase<PawnKindDef>.AllDefs)
                 .OrderBy(p => p.GetLabelPlural()),
         ];
 

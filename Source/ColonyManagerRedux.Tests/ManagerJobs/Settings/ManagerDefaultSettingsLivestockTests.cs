@@ -127,6 +127,18 @@ internal sealed class ManagerDefaultSettingsLivestockTests
     }
 
     [Test]
+    public static void AnimalPawnKindDiscoverySkipsNullDefinitions()
+    {
+        var kinds = ManagerDefaultSettings_Livestock
+            .FilterAnimalPawnKindDefs([PawnKindDefOf.Muffalo, null, PawnKindDefOf.Thrumbo])
+            .ToList();
+
+        Expect.AreEqual(2, kinds.Count);
+        Expect.IsTrue(kinds.Contains(PawnKindDefOf.Muffalo));
+        Expect.IsTrue(kinds.Contains(PawnKindDefOf.Thrumbo));
+    }
+
+    [Test]
     public static void FreshSharedDefaultsBelongToTheirSettings()
     {
         var settings = new ManagerDefaultSettings_Livestock();
