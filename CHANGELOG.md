@@ -19,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Persist the Foraging job's threshold/filter synchronization toggle so a disabled setting stays disabled after reloading a save.
+- Load legacy Foraging jobs with threshold/filter synchronization disabled when the save predates serialization of that toggle; newly created jobs still default to enabled, and explicitly saved values are preserved.
 
 - Add an `Allow all targets` checkbox to the in-game target lists for Foraging, Forestry, Hunting and both Mining target groups; it applies to every available target independently of the active search filter.
 

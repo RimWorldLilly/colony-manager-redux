@@ -25,16 +25,40 @@ internal sealed class ManagerJobScribeTests
             State = ManagerJobState.Completed,
         };
 
-    [Test]
-    public static void ForagingThresholdSyncSettingSurvivesSaveLoad()
+    [TestCase(true)]
+    [TestCase(false)]
+    public static void ForagingThresholdSyncSettingSurvivesSaveLoad(bool enabled)
     {
         using var scene = new ManagerScene();
         var job = scene.AddJob<ManagerJob_Foraging>();
-        job.SyncFilterAndAllowed = false;
+        job.SyncFilterAndAllowed = enabled;
 
         var loaded = ScribeRoundTrip.RoundTripJobs(scene.Manager, [job]);
 
-        Expect.IsFalse(((ManagerJob_Foraging)loaded[0]).SyncFilterAndAllowed);
+        Expect.AreEqual(enabled, ((ManagerJob_Foraging)loaded[0]).SyncFilterAndAllowed);
+    }
+
+    [Test]
+    public static void ForagingThresholdSyncSettingDefaultsOffWhenMissingFromLegacySave()
+    {
+        using var scene = new ManagerScene();
+        var job = scene.AddJob<ManagerJob_Foraging>();
+        job.SyncFilterAndAllowed = true;
+
+        var xml = ScribeRoundTrip.Save(
+            new ScribeRoundTrip.ManagerHarness(
+                scene.Manager,
+                new ScribeRoundTrip.JobListHarness(scene.Manager, [job])
+            )
+        );
+        const string savedValue = "<syncFilterAndAllowed>true</syncFilterAndAllowed>";
+        Expect.IsTrue(xml.Contains(savedValue, StringComparison.Ordinal));
+        xml = xml.Replace(savedValue, string.Empty, StringComparison.Ordinal);
+
+        var loaded = new ScribeRoundTrip.JobListHarness(scene.Manager);
+        ScribeRoundTrip.Load(xml, new ScribeRoundTrip.ManagerHarness(scene.Manager, loaded));
+
+        Expect.IsFalse(((ManagerJob_Foraging)loaded.Jobs[0]).SyncFilterAndAllowed);
     }
 
     [Test]

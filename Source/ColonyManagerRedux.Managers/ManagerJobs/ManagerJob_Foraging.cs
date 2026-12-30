@@ -388,7 +388,7 @@ internal sealed class ManagerJob_Foraging
 
         Scribe_Collections.Look(ref AllowedPlants, "allowedPlants", LookMode.Def);
         Scribe_Values.Look(ref ForceFullyMature, "forceFullyMature");
-        Scribe_Values.Look(ref SyncFilterAndAllowed, "syncFilterAndAllowed", true);
+        Scribe_Values.Look(ref SyncFilterAndAllowed, "syncFilterAndAllowed", false);
         Scribe_Values.Look(
             ref _plantsLockedToMap,
             "plantsLockedToMap",
