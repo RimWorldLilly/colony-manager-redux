@@ -1,0 +1,168 @@
+name: Build and commit Rimworld 1.7 mod DLLs
+
+on:
+  push:
+    branches:
+      - "**"
+    paths-ignore:
+      - "1.7/Assemblies/**"
+      - "Integrations/**/1.7/Assemblies/**"
+      - "About/About.xml"
+      - "CHANGELOG.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: colony-manager-build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Check out mod repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Check out shared build dependencies
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ilyvion/rimworld-utils
+          ref: main
+          path: .build/rimworld-utils
+          persist-credentials: false
+
+      - name: Check out ilyvion's Laboratory
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ilyvion/ilyvion-laboratory
+          ref: main
+          path: .build/ilyvion.Laboratory
+          persist-credentials: false
+
+      - name: Check out Realistic Orbital Trade source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ilyvion/realistic-orbital-trade
+          ref: main
+          path: .build/RealisticOrbitalTrade
+          persist-credentials: false
+
+      - name: Check out Lilly Framework reference assembly
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: RimWorldLilly/Lilly-Framework
+          ref: main
+          path: Lilly-Framework
+          persist-credentials: false
+
+      - name: Prepare sibling dependencies
+        shell: pwsh
+        run: |
+          $workspace = $env:GITHUB_WORKSPACE
+          $dependencyRoot = [System.IO.Path]::GetFullPath((Join-Path $workspace ".."))
+          Copy-Item -LiteralPath (Join-Path $workspace ".build/rimworld-utils/global.json") -Destination (Join-Path $dependencyRoot "global.json") -Force
+          $dependencies = @(
+            @{ Source = ".build/rimworld-utils"; Name = "rimworld-utils" },
+            @{ Source = ".build/ilyvion.Laboratory"; Name = "ilyvion.Laboratory" },
+            @{ Source = ".build/RealisticOrbitalTrade"; Name = "RealisticOrbitalTrade" }
+          )
+          foreach ($dependency in $dependencies) {
+            $source = Join-Path $workspace $dependency.Source
+            $destination = Join-Path $dependencyRoot $dependency.Name
+            if (Test-Path -LiteralPath $destination) {
+              throw "Dependency destination already exists: $destination"
+            }
+            Move-Item -LiteralPath $source -Destination $destination
+          }
+
+      - name: Set up .NET SDK 10
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Build Release assemblies
+        shell: pwsh
+        run: |
+          & .\Build.bat
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
+
+      - name: Commit updated assemblies
+        if: ${{ github.ref == 'refs/heads/main' }}
+        shell: pwsh
+        run: |
+          $assemblyPaths = @(
+            "1.7/Assemblies/ColonyManagerRedux.dll",
+            "1.7/Assemblies/ColonyManagerRedux.Managers.dll",
+            "Integrations/AAAA/1.7/Assemblies/ColonyManagerRedux.AAAA.dll",
+            "Integrations/AnimalGenetics/1.7/Assemblies/ColonyManagerRedux.AnimalGenetics.dll",
+            "Integrations/EndlessGrowth/1.7/Assemblies/ColonyManagerRedux.EndlessGrowth.dll",
+            "Integrations/NiceBillTab/1.7/Assemblies/ColonyManagerRedux.NiceBillTab.dll",
+            "Integrations/RealisticOrbitalTrade/1.7/Assemblies/ColonyManagerRedux.RealisticOrbitalTrade.dll",
+            "Integrations/TDEnhancementPack/1.7/Assemblies/ColonyManagerRedux.TDEnhancementPack.dll"
+          )
+          foreach ($path in $assemblyPaths) {
+            if (-not (Test-Path -LiteralPath $path)) {
+              throw "Expected Release assembly was not created: $path"
+            }
+          }
+
+          git add -- $assemblyPaths
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 0) {
+            Write-Host "The generated assemblies are already up to date; no commit is needed."
+            exit 0
+          }
+          if ($LASTEXITCODE -ne 1) {
+            exit $LASTEXITCODE
+          }
+
+          # PATCH must match the default branch's commit count, including this assembly commit.
+          $currentCommitCount = [int]((git rev-list --count HEAD).Trim())
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
+          $nextCommitCount = $currentCommitCount + 1
+
+          $aboutPath = "About/About.xml"
+          $aboutText = [System.IO.File]::ReadAllText((Join-Path $env:GITHUB_WORKSPACE $aboutPath))
+          $versionPattern = '(?m)(<modVersion>\d+\.\d+\.)\d+(</modVersion>)'
+          $versionMatch = [regex]::Match($aboutText, $versionPattern)
+          if (-not $versionMatch.Success) {
+            throw "Could not find a three-part modVersion in About/About.xml."
+          }
+          $versionPrefix = $versionMatch.Groups[1].Value.Substring("<modVersion>".Length)
+          $nextVersion = $versionPrefix + $nextCommitCount
+          $updatedAbout = $aboutText.Replace($versionMatch.Value, "<modVersion>$nextVersion</modVersion>")
+          $utf8 = New-Object System.Text.UTF8Encoding($false)
+          [System.IO.File]::WriteAllText((Join-Path $env:GITHUB_WORKSPACE $aboutPath), $updatedAbout, $utf8)
+
+          $changelogPath = "CHANGELOG.txt"
+          $changelogFile = Join-Path $env:GITHUB_WORKSPACE $changelogPath
+          $previousChangelog = [System.IO.File]::ReadAllText($changelogFile)
+          $newEntry = "v$nextVersion`r`n- [Build] Refresh compiled RimWorld 1.7 mod assemblies.`r`n`r`n"
+          [System.IO.File]::WriteAllText($changelogFile, $newEntry + $previousChangelog, $utf8)
+
+          git add -- $aboutPath $changelogPath
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Build: update RimWorld 1.7 mod assemblies [skip ci]"
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
+          git push origin "HEAD:$env:GITHUB_REF_NAME"
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }

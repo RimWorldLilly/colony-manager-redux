@@ -1,3 +1,7 @@
+v0.29.1445
+- [Build] Add Windows and .NET SDK 10 build scripts and automatic assembly publishing.
+- [Docs] Add the project AI work guide and update source build instructions.
+
 v0.29.1421
 - Update
 

@@ -2,7 +2,7 @@ name: Continuous Integration
 
 permissions:
     actions: read
-    contents: write
+    contents: read
 
 on:
     push:
@@ -63,41 +63,3 @@ jobs:
                   path: ColonyManagerRedux-1.7-install-ready.zip
                   if-no-files-found: error
                   retention-days: 90
-
-    publish-assemblies:
-        name: Commit compiled RimWorld 1.7 DLLs
-        needs: build
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
-        runs-on: ubuntu-latest
-        steps:
-            - name: Checkout repository
-              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-            - name: Download compiled mod files
-              uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-              with:
-                  name: ${{ needs.build.outputs.artifact_name }}
-                  path: compiled
-
-            - name: Copy compiled DLLs into their game load folders
-              shell: bash
-              run: |
-                  set -euo pipefail
-                  mapfile -d '' dlls < <(find compiled -type f -path '*/1.7/Assemblies/*.dll' -print0)
-                  test "${#dlls[@]}" -gt 0
-                  for source in "${dlls[@]}"; do
-                      relative="${source#compiled/}"
-                      mkdir -p "$(dirname "$relative")"
-                      cp "$source" "$relative"
-                  done
-
-                  git add -- '1.7/Assemblies' 'Integrations'
-                  if git diff --cached --quiet; then
-                      echo "Tracked RimWorld 1.7 DLLs are already up to date."
-                      exit 0
-                  fi
-
-                  git config user.name "github-actions[bot]"
-                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-                  git commit -m "Add compiled RimWorld 1.7 DLLs"
-                  git push origin HEAD:main

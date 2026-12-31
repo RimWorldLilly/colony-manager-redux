@@ -1,3 +1,7 @@
+[AI Work Guide](AI_WORK_GUIDE.md) | [Common Development Guidelines](https://github.com/RimWorldLilly/RimWorldModBase/blob/master/README.MD)
+
+# Colony Manager Redux
+
 [![RimWorld 1.7](https://img.shields.io/badge/RimWorld-1.7-brightgreen.svg)](http://rimworldgame.com/) [![Build](https://github.com/RimWorldLilly/colony-manager-redux/actions/workflows/ci.yml/badge.svg)](https://github.com/RimWorldLilly/colony-manager-redux/actions/workflows/ci.yml)
 
 > [!IMPORTANT]
@@ -63,21 +67,20 @@ Translations from the original Colony Manager are no longer included, since too 
 
 ## Building from source
 
-Colony Manager Redux is part of a family of mods that share build tooling. To build it, check out these sibling repositories alongside this one, under the directory names given (e.g. `../ilyvion.Laboratory` relative to this repo):
+This fork targets RimWorld 1.7 only and uses the .NET 10 SDK (`net10.0`). On Windows, run `Build.bat` from the repository root. It verifies the required tools and dependencies, then builds `ColonyManagerRedux.sln` in Release configuration.
 
--   [`ilyvion.Laboratory`](https://github.com/ilyvion/ilyvion-laboratory) — shared library dependency.
--   [`rimworld-utils`](https://github.com/ilyvion/rimworld-utils) — shared MSBuild props/targets and build scripts.
--   [`realistic-orbital-trade`](https://github.com/ilyvion/realistic-orbital-trade), checked out as `RealisticOrbitalTrade` — referenced by the Realistic Orbital Trade integration project.
+Before building, arrange the shared source dependencies as follows:
 
-The test projects are only built in the Debug configuration, and additionally need [`SmashPhil-DevTools`](https://github.com/ilyvion/SmashPhil-DevTools) checked out at `../Third-Party/DevTools`.
+-   `../rimworld-utils` — shared MSBuild props and targets.
+-   `../ilyvion.Laboratory` — shared library dependency.
+-   `../RealisticOrbitalTrade` — source dependency for the Realistic Orbital Trade integration.
+-   `Lilly-Framework` inside this repository root — provides `Assemblies/Lilly.Framework.dll`.
 
-Build this fork for RimWorld 1.7 only with the .NET 10 SDK (`net10.0`):
+The required third-party reference assemblies are already tracked under `.deps/refs`. The build uses the existing `Krafs.Rimworld.Ref` NuGet reference configuration for RimWorld APIs; it does not require hard-coded local game-install paths.
 
-```sh
-dotnet build --configuration Release --property RimWorldVersion=1.7 ColonyManagerRedux.sln
-```
+Release outputs are written to their project-defined locations: core assemblies under `1.7/Assemblies`, optional integration assemblies under `Integrations/<name>/1.7/Assemblies`, and BridgeTools under `1.7/BridgeTools`. The solution's Release configuration excludes the test projects. Those tests require the Debug configuration and [`SmashPhil-DevTools`](https://github.com/ilyvion/SmashPhil-DevTools) checked out at `../Third-Party/DevTools`.
 
-Or use `scripts/build.sh`, which builds the 1.7 assemblies under `1.7/Assemblies` and copies the mod's files into your RimWorld `Mods` folder (see `.vscode/build_config.sh` for the target path).
+GitHub Actions also builds on Windows with .NET SDK 10 and commits changed mod assemblies to the same output folders. The existing Continuous Integration workflow remains responsible for the install-ready package artifact.
 
 ## License
 
