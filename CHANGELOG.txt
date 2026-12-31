@@ -1,3 +1,6 @@
+v0.29.1446
+- [Build] Refresh compiled RimWorld 1.7 mod assemblies.
+
 v0.29.1445
 - [Build] Add Windows and .NET SDK 10 build scripts and automatic assembly publishing.
 - [Docs] Add the project AI work guide and update source build instructions.
