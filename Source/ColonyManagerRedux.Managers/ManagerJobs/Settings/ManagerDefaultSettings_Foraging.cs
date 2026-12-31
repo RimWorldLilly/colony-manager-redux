@@ -130,7 +130,7 @@ internal sealed class ManagerDefaultSettings_Foraging : ManagerDefaultSettings
 
         Scribe_Values.Look(ref DefaultSyncFilterAndAllowed, "defaultSyncFilterAndAllowed", true);
         Scribe_Values.Look(ref DefaultForceFullyMature, "defaultForceFullyMature", false);
-        Scribe_Collections.Look(ref DefaultAllowedPlants, "defaultAllowedPlants", LookMode.Def);
+        Utilities.Scribe_DefSet(ref DefaultAllowedPlants, "defaultAllowedPlants");
         Scribe_Values.Look(ref DefaultInvertTargetFilter, "defaultInvertTargetFilter", false);
         Scribe_Values.Look(ref DefaultAllowAllTargets, "defaultAllowAllTargets", false);
         Scribe_Values.Look(ref DefaultNoThreshold, "defaultNoThreshold", false);

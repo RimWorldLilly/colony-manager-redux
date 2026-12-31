@@ -111,7 +111,7 @@ internal sealed class LegacyPawnKindSettings_Livestock : IExposable
         );
         Scribe_Values.Look(ref DefaultAvoidCullingNamed, "defaultAvoidCullingNamed", false);
 
-        Scribe_Collections.Look(ref EnabledTrainingTargets, "enabledTrainingTargets", LookMode.Def);
+        Utilities.Scribe_DefSet(ref EnabledTrainingTargets, "enabledTrainingTargets");
         Scribe_Values.Look(ref DefaultUnassignTraining, "defaultUnassignTraining", false);
         Scribe_Values.Look(ref DefaultTrainYoung, "defaultTrainYoung", false);
 
@@ -187,6 +187,7 @@ internal sealed class ManagerSettings_Livestock : ManagerSettings
         base.ExposeData();
 
         Scribe_Deep.Look(ref defaults, "default");
+        Utilities.RemoveEntriesWithMissingDefKey<PawnKindDef>("overrides");
         Scribe_Collections.Look(ref overrides, "overrides", LookMode.Def, LookMode.Deep);
     }
 }

@@ -47,7 +47,7 @@ internal sealed partial class ManagerTab_Overview(Manager manager) : ManagerTab(
     public void ExposeData()
     {
         Scribe_Values.Look(ref _groupMode, "groupMode", OverviewGroupMode.None);
-        Scribe_Collections.Look(ref _hiddenJobTypes, "hiddenJobTypes", LookMode.Def);
+        Utilities.Scribe_DefSet(ref _hiddenJobTypes, "hiddenJobTypes");
         Scribe_Collections.Look(ref _collapsedGroups, "collapsedGroups", LookMode.Value);
 
         if (Scribe.mode == LoadSaveMode.LoadingVars)

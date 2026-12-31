@@ -1900,7 +1900,7 @@ public class Settings : ModSettings
         Scribe_Collections.Look(ref _managerSettings, "jobSettings", LookMode.Deep);
         RemoveEntriesOfUnknownClass<ManagerDefaultSettings>("jobDefaultSettings");
         Scribe_Collections.Look(ref _managerDefaultSettings, "jobDefaultSettings", LookMode.Deep);
-        Scribe_Collections.Look(ref _disabledManagers, "disabledManagers", LookMode.Def);
+        Utilities.Scribe_DefSet(ref _disabledManagers, "disabledManagers");
 
         Scribe_Values.Look(ref _operationsPerTick, "operationsPerTick", 10);
         Scribe_Values.Look(ref _ticksBetweenOperations, "ticksBetweenOperations", 0);

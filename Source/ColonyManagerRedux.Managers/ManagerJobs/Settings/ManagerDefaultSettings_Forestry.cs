@@ -190,7 +190,7 @@ internal sealed class ManagerDefaultSettings_Forestry : ManagerDefaultSettings
             ManagerJob_Forestry.ForestryJobType.Logging
         );
         Scribe_Values.Look(ref DefaultAllowSaplings, "defaultAllowSaplings", false);
-        Scribe_Collections.Look(ref DefaultAllowedPlants, "defaultAllowedPlants", LookMode.Def);
+        Utilities.Scribe_DefSet(ref DefaultAllowedPlants, "defaultAllowedPlants");
         Scribe_Values.Look(ref DefaultInvertTargetFilter, "defaultInvertTargetFilter", false);
         Scribe_Values.Look(ref DefaultAllowAllTargets, "defaultAllowAllTargets", false);
         Scribe_Values.Look(ref DefaultNoThreshold, "defaultNoThreshold", false);

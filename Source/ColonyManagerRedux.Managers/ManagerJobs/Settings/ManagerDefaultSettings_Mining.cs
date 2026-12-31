@@ -365,8 +365,8 @@ internal sealed class ManagerDefaultSettings_Mining : ManagerDefaultSettings
             "defaultTaskPriorityOrder",
             LookMode.Value
         );
-        Scribe_Collections.Look(ref DefaultAllowedMinerals, "defaultAllowedMinerals", LookMode.Def);
-        Scribe_Collections.Look(ref DefaultAllowedBuildings, "defaultAllowedBuildings", LookMode.Def);
+        Utilities.Scribe_DefSet(ref DefaultAllowedMinerals, "defaultAllowedMinerals");
+        Utilities.Scribe_DefSet(ref DefaultAllowedBuildings, "defaultAllowedBuildings");
         Scribe_Values.Look(ref DefaultInvertTargetFilter, "defaultInvertTargetFilter", false);
         Scribe_Values.Look(ref DefaultAllowAllTargets, "defaultAllowAllTargets", false);
         Scribe_Values.Look(ref DefaultNoThreshold, "defaultNoThreshold", false);

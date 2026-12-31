@@ -411,9 +411,12 @@ internal sealed class ManagerJob_Hunting
         {
             var corpses = Manager
                 .map.listerThings.ThingsInGroup(ThingRequestGroup.Corpse)
-                .ConvertAll(thing => (Corpse)thing);
+                .OfType<Corpse>()
+                .ToList();
             return corpses.Where(thing =>
-                thing?.InnerPawn != null
+                !thing.DestroyedOrNull()
+                && thing.Spawned
+                && thing.InnerPawn != null
                 && Utilities.IsInAllowedArea(HuntingGrounds, thing.Position, InvertHuntingGrounds)
             );
         }
@@ -422,11 +425,12 @@ internal sealed class ManagerJob_Hunting
     /// <summary>Corpses in the hunting grounds that the unforbid settings apply to.</summary>
     public IEnumerable<Corpse> Corpses =>
         CorpsesInHuntingGrounds.Where(thing =>
-            ShouldUnforbidCorpse(
+            thing.InnerPawn is { kindDef: { } kindDef, def.race: { } raceProps }
+            && ShouldUnforbidCorpse(
                 _unforbidAllCorpses,
                 _unforbidHumanCorpses,
-                AllowedAnimals.Contains(thing.InnerPawn.kindDef),
-                thing.InnerPawn.RaceProps.Humanlike
+                AllowedAnimals.Contains(kindDef),
+                raceProps.Humanlike
             )
         );
 
@@ -493,11 +497,15 @@ internal sealed class ManagerJob_Hunting
         }
 
         // label, dist, yield.
-        var pawn = (Pawn)designation.target.Thing;
+        if (designation.target.Thing is not Pawn pawn || pawn.def?.race is not { } raceProps)
+        {
+            return null;
+        }
+
         var resourceDef = SelectResourceDef(
             TargetResource,
-            pawn.RaceProps.meatDef,
-            pawn.RaceProps.leatherDef
+            raceProps.meatDef,
+            raceProps.leatherDef
         );
         var resourceLabel =
             resourceDef?.LabelCap.RawText
@@ -554,6 +562,8 @@ internal sealed class ManagerJob_Hunting
 
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
         {
+            _ = _allowedAnimalsMeat.RemoveWhere(a => !Utilities_Hunting.IsUsablePawnKindDef(a));
+            _ = _allowedAnimalsLeather.RemoveWhere(a => !Utilities_Hunting.IsUsablePawnKindDef(a));
             TriggerThreshold.RestrictSupportedOps(Trigger_Threshold.AccumulationOnlyOps);
             ConfigureThresholdTriggerParentFilter();
             TriggerThreshold.SettingsChanged = Notify_ThresholdFilterChanged;
@@ -601,6 +611,8 @@ internal sealed class ManagerJob_Hunting
             );
 
         // Buried corpses sit unspawned in their grave, so the lister never yields them.
+        var skippedCorpses = 0;
+        Exception? firstCorpseException = null;
         foreach (var (corpse, i) in CorpsesInHuntingGrounds.Select((c, i) => (c, i)))
         {
             if (i > 0 && i % operationsPerTick == 0)
@@ -608,19 +620,40 @@ internal sealed class ManagerJob_Hunting
                 yield return new ResumeAfterTicks(ticksBetweenOperations);
             }
 
-            // make sure it's not forbidden and can be reached.
-            if (
-                IsCountedResource(corpse)
-                && !corpse.IsForbidden(Faction.OfPlayer)
-                && Manager.map.reachability.CanReachColony(corpse.Position)
-            )
+            // A corpse may be destroyed, buried/despawned, resurrected, or lose its InnerPawn
+            // while this coroutine is paused across ticks.
+            if (corpse.DestroyedOrNull() || !corpse.Spawned || corpse.InnerPawn == null)
             {
-                // get the rottable comp and check how far gone it is.
-                if (!corpse.IsNotFresh())
+                continue;
+            }
+
+            try
+            {
+                // make sure it's not forbidden and can be reached.
+                if (
+                    IsCountedResource(corpse)
+                    && !corpse.IsForbidden(Faction.OfPlayer)
+                    && Manager.map.reachability.CanReachColony(corpse.Position)
+                    // get the rottable comp and check how far gone it is.
+                    && !corpse.IsNotFresh()
+                )
                 {
                     count.Value += resourceCounter(corpse);
                 }
             }
+            catch (Exception ex)
+            {
+                skippedCorpses++;
+                firstCorpseException ??= ex;
+            }
+        }
+
+        if (skippedCorpses > 0)
+        {
+            ColonyManagerReduxMod.Instance.LogWarning(
+                $"Skipped {skippedCorpses} invalid corpses while counting hunting resources. "
+                    + $"First exception: {firstCorpseException}"
+            );
         }
     }
 
@@ -691,6 +724,11 @@ internal sealed class ManagerJob_Hunting
 
     public void SetAnimalAllowed(PawnKindDef animal, bool allow, bool sync = true)
     {
+        if (animal is null)
+        {
+            return;
+        }
+
         _ = allow ? AllowedAnimals.Add(animal) : AllowedAnimals.Remove(animal);
         Notify_TargetsChanged();
 
@@ -870,32 +908,54 @@ internal sealed class ManagerJob_Hunting
                 PlanUnforbidCorpses
             );
 
+        var skippedCorpses = 0;
+        Exception? firstCorpseException = null;
         foreach (var (corpse, i) in Corpses.Select((c, i) => (c, i)))
         {
-            // Only what the threshold filter allows counts towards the target; corpses it
-            // doesn't allow are still unforbidden, but add nothing to the count.
-            var counted = IsCountedResource(corpse);
-            var targetMet = counted && TriggerThreshold.DoesCountMeetTarget(count);
-
-            // don't unforbid corpses in storage - we're going to assume they were
-            // intentionally forbidden.
-            if (
-                !targetMet
-                && corpse != null
-                && !corpse.IsInAnyStorage()
-                && corpse.IsForbidden(Faction.OfPlayer)
-                && !corpse.IsNotFresh()
-            )
+            if (corpse.DestroyedOrNull() || !corpse.Spawned || corpse.InnerPawn == null)
             {
-                var yield = counted ? corpse.EstimatedYield(TargetResource) : 0;
-                count.Value += yield;
-                data.CorpsesToUnforbid.Add((corpse, yield, count.Value));
+                continue;
+            }
+
+            try
+            {
+                // Only what the threshold filter allows counts towards the target; corpses it
+                // doesn't allow are still unforbidden, but add nothing to the count.
+                var counted = IsCountedResource(corpse);
+                var targetMet = counted && TriggerThreshold.DoesCountMeetTarget(count);
+
+                // don't unforbid corpses in storage - we're going to assume they were
+                // intentionally forbidden.
+                if (
+                    !targetMet
+                    && !corpse.IsInAnyStorage()
+                    && corpse.IsForbidden(Faction.OfPlayer)
+                    && !corpse.IsNotFresh()
+                )
+                {
+                    var yield = counted ? corpse.EstimatedYield(TargetResource) : 0;
+                    count.Value += yield;
+                    data.CorpsesToUnforbid.Add((corpse, yield, count.Value));
+                }
+            }
+            catch (Exception ex)
+            {
+                skippedCorpses++;
+                firstCorpseException ??= ex;
             }
 
             if (i > 0 && i % operationsPerTick == 0)
             {
                 yield return new ResumeAfterTicks(ticksBetweenOperations);
             }
+        }
+
+        if (skippedCorpses > 0)
+        {
+            ColonyManagerReduxMod.Instance.LogWarning(
+                $"Skipped {skippedCorpses} invalid corpses while planning hunting unforbids. "
+                    + $"First exception: {firstCorpseException}"
+            );
         }
     }
 
@@ -939,7 +999,8 @@ internal sealed class ManagerJob_Hunting
     }
 
     protected override bool IsDisallowedDesignation(Designation des) =>
-        des.target.Thing is Pawn pawn && !AllowedAnimals.Contains(pawn.kindDef);
+        des.target.Thing is Pawn pawn
+        && (pawn.kindDef == null || !AllowedAnimals.Contains(pawn.kindDef));
 
     [CoroutineSettingsMethod]
     private Coroutine ExecuteReduceDesignations(
@@ -1039,9 +1100,12 @@ internal sealed class ManagerJob_Hunting
         && Manager.map.designationManager.DesignationOn(target) == null;
 
     protected override bool IsValidUndesignatedTarget(Pawn target) =>
-        target.RaceProps.Animal
+        target != null
+        && !target.Destroyed
+        && target.def?.race is { Animal: true }
+        && target.kindDef != null
         && target.Map == Manager.map
-        && !target.health.Dead
+        && target.health is { Dead: false }
         && AllowedAnimals.Contains(target.kindDef)
         && target.Spawned
         && Manager.map.designationManager.DesignationOn(target) == null
@@ -1052,9 +1116,12 @@ internal sealed class ManagerJob_Hunting
         && IsReachable(target, PathEndMode.Touch);
 
     protected override bool IsValidDesignatedTarget(Pawn target) =>
-        target.RaceProps.Animal
+        target != null
+        && !target.Destroyed
+        && target.def?.race is { Animal: true }
+        && target.kindDef != null
         && target.Map == Manager.map
-        && !target.health.Dead
+        && target.health is { Dead: false }
         && AllowedAnimals.Contains(target.kindDef)
         && target.Spawned
         // wild animals only
@@ -1095,7 +1162,7 @@ internal sealed class ManagerJob_Hunting
         return resourceDef is not null;
     }
 
-    private bool IsCountedResource(PawnKindDef pawnKindDef)
+    private bool IsCountedResource(PawnKindDef? pawnKindDef)
     {
         if (!TryGetTargetResourceDef(pawnKindDef, out var resourceDef))
         {
@@ -1107,7 +1174,7 @@ internal sealed class ManagerJob_Hunting
 
     // Keep the manually selected filter for the UI's filter-to-animal synchronization. The
     // effective count filter above may deliberately bypass it while the job is always active.
-    private bool IsSelectedResource(PawnKindDef pawnKindDef)
+    private bool IsSelectedResource(PawnKindDef? pawnKindDef)
     {
         if (!TryGetTargetResourceDef(pawnKindDef, out var resourceDef))
         {
@@ -1117,12 +1184,14 @@ internal sealed class ManagerJob_Hunting
         return TriggerThreshold.ThresholdFilter.Allows(resourceDef!);
     }
 
-    private bool IsValidResource(PawnKindDef pawnKindDef) =>
+    private bool IsValidResource(PawnKindDef? pawnKindDef) =>
         TryGetTargetResourceDef(pawnKindDef, out _);
 
-    private bool IsCountedResource(Pawn pawn) => IsCountedResource(pawn.kindDef);
+    private bool IsCountedResource(Pawn? pawn) =>
+        pawn?.kindDef is { } kindDef && IsCountedResource(kindDef);
 
-    private bool IsCountedResource(Corpse corpse) => IsCountedResource(corpse.InnerPawn);
+    private bool IsCountedResource(Corpse? corpse) =>
+        corpse is { Destroyed: false, InnerPawn: { } innerPawn } && IsCountedResource(innerPawn);
 
     private void ConfigureThresholdTriggerParentFilter()
     {

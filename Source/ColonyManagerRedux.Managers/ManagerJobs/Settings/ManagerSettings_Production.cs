@@ -153,7 +153,7 @@ internal sealed class ManagerSettings_Production : ManagerSettings
     {
         base.ExposeData();
 
-        Scribe_Collections.Look(ref ReservedStock, "reservedStock", LookMode.Def, LookMode.Value);
+        Utilities.Scribe_DefKeyDictionary(ref ReservedStock, "reservedStock");
         ReservedStock ??= [];
         Scribe_Values.Look(
             ref DefaultIgnoreFilterWhenAlwaysActive,

@@ -2,6 +2,7 @@
 // Copyright Karel Kroeze, 2020-2020
 // Copyright (c) 2024–2026 Alexander Krivács Schrøder
 
+using System.Xml;
 using ilyvion.Laboratory.Collections;
 using ilyvion.Laboratory.UI;
 using static ColonyManagerRedux.Constants;
@@ -1768,13 +1769,18 @@ public static class Utilities
         where T : Def
     {
         List<string>? defNames =
-            Scribe.mode == LoadSaveMode.Saving ? defs?.Select(def => def.defName).ToList() : null;
+            Scribe.mode == LoadSaveMode.Saving
+                ? defs?.Where(def => def != null).Select(def => def.defName).ToList()
+                : null;
         Scribe_Collections.Look(ref defNames, label, LookMode.Value);
 
         if (Scribe.mode == LoadSaveMode.LoadingVars && defNames != null)
         {
             defs = [
-                .. defNames.Select(DefDatabase<T>.GetNamedSilentFail).OfType<T>(),
+                .. defNames
+                    .Where(defName => !string.IsNullOrEmpty(defName))
+                    .Select(DefDatabase<T>.GetNamedSilentFail)
+                    .OfType<T>(),
             ];
         }
     }
@@ -1807,7 +1813,9 @@ public static class Utilities
     {
         Dictionary<string, TValue>? defNames =
             Scribe.mode == LoadSaveMode.Saving
-                ? values?.ToDictionary(entry => entry.Key.defName, entry => entry.Value)
+                ? values
+                    ?.Where(entry => entry.Key != null)
+                    .ToDictionary(entry => entry.Key.defName, entry => entry.Value)
                 : null;
         Scribe_Collections.Look(ref defNames, label, LookMode.Value, LookMode.Value);
 
@@ -1816,10 +1824,52 @@ public static class Utilities
             values = [];
             foreach (var (defName, value) in defNames ?? [])
             {
-                if (DefDatabase<TDef>.GetNamedSilentFail(defName) is { } def)
+                if (
+                    !string.IsNullOrEmpty(defName)
+                    && DefDatabase<TDef>.GetNamedSilentFail(defName) is { } def
+                )
                 {
                     values[def] = value;
                 }
+            }
+        }
+    }
+
+    /// <summary>
+    /// While loading a dictionary scribed with <see cref="LookMode.Def"/> keys and
+    /// <see cref="LookMode.Deep"/> values, removes paired XML entries whose key def is no
+    /// longer present in the current mod set so Scribe skips them without logging errors.
+    /// </summary>
+    public static void RemoveEntriesWithMissingDefKey<TDef>(string label)
+        where TDef : Def
+    {
+        if (
+            Scribe.mode != LoadSaveMode.LoadingVars
+            || Scribe.loader.curXmlParent?[label] is not { } dictNode
+            || dictNode["keys"] is not { } keysNode
+            || dictNode["values"] is not { } valuesNode
+        )
+        {
+            return;
+        }
+
+        var keys = keysNode.ChildNodes.OfType<XmlElement>().ToList();
+        var values = valuesNode.ChildNodes.OfType<XmlElement>().ToList();
+        if (keys.Count != values.Count)
+        {
+            return;
+        }
+
+        for (var i = keys.Count - 1; i >= 0; i--)
+        {
+            var defName = keys[i].InnerText;
+            if (
+                string.IsNullOrEmpty(defName)
+                || DefDatabase<TDef>.GetNamedSilentFail(defName) is null
+            )
+            {
+                _ = keysNode.RemoveChild(keys[i]);
+                _ = valuesNode.RemoveChild(values[i]);
             }
         }
     }

@@ -257,8 +257,8 @@ internal sealed class ManagerDefaultSettings_Hunting : ManagerDefaultSettings
         Scribe_Values.Look(ref DefaultUnforbidAllCorpses, "defaultUnforbidAllCorpses", true);
         Scribe_Values.Look(ref DefaultUnforbidHumanCorpses, "defaultUnforbidHumanCorpses", false);
         Scribe_Values.Look(ref DefaultUseKillForMe, "defaultUseKillForMe", false);
-        Scribe_Collections.Look(ref DefaultAllowedMeatAnimals, "defaultAllowedMeatAnimals", LookMode.Def);
-        Scribe_Collections.Look(ref DefaultAllowedLeatherAnimals, "defaultAllowedLeatherAnimals", LookMode.Def);
+        Utilities.Scribe_DefSet(ref DefaultAllowedMeatAnimals, "defaultAllowedMeatAnimals");
+        Utilities.Scribe_DefSet(ref DefaultAllowedLeatherAnimals, "defaultAllowedLeatherAnimals");
         Scribe_Values.Look(ref DefaultInvertTargetFilter, "defaultInvertTargetFilter", false);
         Scribe_Values.Look(ref DefaultAllowAllTargets, "defaultAllowAllTargets", false);
         Scribe_Values.Look(ref DefaultNoThreshold, "defaultNoThreshold", false);
