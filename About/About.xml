@@ -4,11 +4,78 @@
     <url>https://github.com/RimWorldLilly/colony-manager-redux</url>
     <name>Colony Manager Redux</name>
     <author>ilyvion, Fluffy</author>
-    <description>Assign tedious managerial tasks to your colonists instead of doing them by hand: set a target for a resource and a colonist with the manager work type keeps it stocked automatically. Includes manager jobs for hunting, forestry, forestry clearing, livestock, foraging, resource gathering, power, production, and trading, plus job templates, import/export, activity logs, history graphs, and gravship support. A spiritual successor to Fluffy's Colony Manager.</description>
+    <description>
+        [한국어]
+        Colony Manager Redux는 식민지의 반복적인 관리 작업을 작업으로 등록하고, 매니저 작업 유형을 가진 주민이 자원 목표와 관리 조건을 자동으로 유지하도록 돕는 모드입니다. Fluffy의 Colony Manager를 계승해 별도 프로젝트로 유지보수하는 후속 프로젝트입니다.
+        
+        시작 방법
+        1. 게임 하단의 Manager 메인 탭을 엽니다.
+        2. 사냥, 벌목, 축산, 채집, 자원 수집, 전력, 생산 또는 거래 등 원하는 작업 탭에서 새 작업을 만들고 선택합니다.
+        3. 목표 수량, 관리할 대상, 허용 필터와 작업 구역 등 작업별 조건을 설정한 다음 Manage를 눌러 작업을 등록합니다.
+        4. 주민의 작업 우선순위 설정에서 Manager 작업 유형을 허용합니다. 등록된 작업은 해당 작업을 수행할 수 있는 주민이 자동으로 처리합니다.
+        
+        주요 작업
+        - 사냥: 필요한 고기 또는 가죽의 목표량과 사냥할 동물을 지정하고, 사냥 구역 및 시체 처리 조건을 관리합니다.
+        - 벌목 및 구역 정리: 나무 종류와 목재 목표량을 지정하거나 정리할 구역을 표시해 식물을 제거합니다.
+        - 축산: 동물 길들이기, 번식 개체 관리, 도축·방출·불임화·거래, 훈련 및 우리 관리를 설정합니다. 방문객이나 퀘스트로 온 동물은 일반 관리 대상과 구분됩니다.
+        - 채집: 열매, 약초, 버섯 등 채집 가능한 식물과 목표량을 지정합니다.
+        - 자원 수집: 광맥 채굴, 건물 해체, 청크 운반 및 심층 채굴기를 이용해 광물과 재료를 확보합니다.
+        - 전력: 발전량, 소비량 및 배터리 저장 상태를 추적하고 전력 상황이 불안정할 때 알립니다.
+        - 생산: 건설된 작업대에서 사용할 수 있는 제조법을 선택합니다. 생산품 재고를 유지하거나 특정 자원의 잉여분을 소비하도록 작업대를 관리하며, 생산 작업을 연결해 자원 생산 과정을 자동화할 수 있습니다.
+        - 거래: 방문 상인과 궤도 상인을 대상으로 구매·판매 품목과 보유 수량을 지정합니다. 자동 거래를 사용하거나 검토할 수 있도록 거래 창을 미리 채워 열 수 있습니다.
+        
+        작업 기본값 설정에서 새 작업의 초기값을 정할 수 있습니다. 개별 작업에는 대상 필터, 구역, 작업 우선순위와 세부 조건이 있으며, 작업 템플릿 가져오기·내보내기, 재사용 템플릿, 작업 활동 로그 및 재고 변화 기록 그래프도 제공합니다. Odyssey의 중력선에 Manager Database 시설이 있으면 해당 작업을 중력선과 함께 이동시킬 수 있습니다.
+        
+        필수 모드: Harmony, ilyvion's Laboratory, Lilly Framework. 이 모드들은 정상적인 모드 로딩과 기능 실행에 필요합니다. AAAA, Animal Genetics, Easy Upgrades (Continued), EndlessGrowth, Kill For Me, Nice Bill Tab, Realistic Orbital Trade 및 TD Enhancement Pack - Continued 연동은 해당 모드가 설치된 경우에만 추가 기능을 제공합니다. 지원 게임 버전은 RimWorld 1.7입니다.
+        
+        [English]
+        Colony Manager Redux turns recurring colony-management chores into managed jobs. Colonists allowed to perform the Manager work type then maintain resource targets and carry out the configured tasks automatically. It is a separately maintained successor to Fluffy's Colony Manager.
+        
+        Getting started
+        1. Open the Manager main tab in the game's bottom toolbar.
+        2. Open the tab for the task you need — such as Hunting, Forestry, Livestock, Foraging, Resource Gathering, Power, Production or Trading — then create and select a job.
+        3. Configure its target amount, eligible targets, filters and work area, then press Manage to register the job.
+        4. Allow the Manager work type in your colonists' work priorities. Eligible colonists will handle registered jobs automatically.
+        
+        Manager jobs
+        - Hunting: Set meat or leather targets, choose prey, and configure hunting grounds and corpse handling.
+        - Forestry and clearing: Choose tree types and a wood target, or mark an area to clear.
+        - Livestock: Configure taming, herd limits, slaughtering, releasing, sterilizing, trading excess animals, training and pen management. Guest and quest animals are treated separately from normally managed livestock.
+        - Foraging: Select harvestable plants such as berries, herbal medicine and mushrooms, and set the desired amount.
+        - Resource gathering: Mine deposits, deconstruct buildings, haul chunks and operate deep drills to obtain minerals and materials.
+        - Power: Track power generation, consumption and battery storage, with warnings when the colony's power situation is unbalanced.
+        - Production: Choose a recipe available at a built work table. Maintain a stock of its products or consume a surplus of another resource; production jobs can be chained into an automated supply flow.
+        - Trading: Set what to buy and sell and how much to keep. Trades with visiting caravans and orbital traders can run automatically or open a pre-filled trade dialog for review.
+        
+        The Job Defaults settings configure starting values for new jobs. Individual jobs also have target filters, work areas, task priorities and detailed controls. The mod includes job import/export, reusable templates, activity logs and stock-history graphs. With a Manager Database facility aboard an Odyssey gravship, manager jobs can travel with the ship.
+        
+        Required mods: Harmony, ilyvion's Laboratory and Lilly Framework. These are required for the mod to load and operate correctly. Optional integrations for AAAA, Animal Genetics, Easy Upgrades (Continued), EndlessGrowth, Kill For Me, Nice Bill Tab, Realistic Orbital Trade and TD Enhancement Pack - Continued add features only when their respective mods are installed. This mod supports RimWorld 1.7.
+        
+        [저작권 및 라이선스]
+        소프트웨어 및 문서: MIT License.
+        원작 저작권: Copyright 2020 Fluffy.
+        후속 소프트웨어 및 문서 수정 저작권: Copyright (c) 2024 Alexander Krivács Schrøder.
+        원본 콘텐츠(문구, 이미지, 사운드 등): Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0), https://creativecommons.org/licenses/by-sa/4.0/.
+        모드 미리보기 및 아이콘의 모자 그림: [Smashicons](https://www.flaticon.com/authors/smashicons) (Flaticon, BY-NC).
+        작업대 및 AI Manager 텍스처: [jeonggihun](https://steamcommunity.com/id/jeonggihun) 제작, [[JGH] Colony Manager retexture](https://steamcommunity.com/sharedfiles/filedetails/?id=2603340242)를 바탕으로 허가를 받아 사용했습니다. 해당 자료의 별도 라이선스는 확인되지 않았습니다.
+        라이선스 전문: https://github.com/RimWorldLilly/colony-manager-redux/blob/main/LICENSE
+        
+        [Copyright and License]
+        Software and documentation: MIT License.
+        Original copyright: Copyright 2020 Fluffy.
+        Copyright for subsequent software and documentation changes: Copyright (c) 2024 Alexander Krivács Schrøder.
+        Original content (text, imagery and sounds): Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0), https://creativecommons.org/licenses/by-sa/4.0/.
+        Top-hat artwork used in the mod preview and icon: [Smashicons](https://www.flaticon.com/authors/smashicons) (Flaticon, BY-NC).
+        Workbench and AI Manager textures: created by [jeonggihun](https://steamcommunity.com/id/jeonggihun), based on the [[JGH] Colony Manager retexture](https://steamcommunity.com/sharedfiles/filedetails/?id=2603340242) and used with permission. No separate license is stated for those assets.
+        Full license text: https://github.com/RimWorldLilly/colony-manager-redux/blob/main/LICENSE
+        
+        상세 기능 안내 / Full feature guide (English):
+        https://github.com/RimWorldLilly/colony-manager-redux/blob/main/README.md
+    </description>
     <supportedVersions>
         <li>1.7</li>
     </supportedVersions>
-    <modVersion>0.29.1446</modVersion>
+    <modVersion>0.29.1447</modVersion>
     <modDependencies>
         <li>
             <packageId>brrainz.harmony</packageId>

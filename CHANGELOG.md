@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+
+- [0.29.1447] Expand the About description in Korean and English with the verified in-game setup flow, manager-job summaries, required dependencies, optional integrations, license terms and asset attributions.
+
 ### Fixed
 
 - Move the always-active item-filter bypass into the main threshold settings and use the effective count filter for target-yield calculations in Foraging, Forestry, Hunting, Mining, and Production.
