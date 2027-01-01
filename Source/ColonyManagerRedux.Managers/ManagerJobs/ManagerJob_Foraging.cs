@@ -117,6 +117,14 @@ internal sealed class ManagerJob_Foraging
     }
 
     public HashSet<ThingDef> AllowedPlants = [];
+
+    private bool _allowAllPlants;
+    internal bool AllowAllPlants => _allowAllPlants;
+    internal bool IsPlantTargetAllowed(ThingDef? plant) =>
+        plant != null
+        && AllPlants.Contains(plant)
+        && (_allowAllPlants || AllowedPlants.Contains(plant));
+
     public Area? ForagingArea;
     public bool InvertForagingArea;
     public bool ForceFullyMature;
@@ -295,6 +303,12 @@ internal sealed class ManagerJob_Foraging
 
     private void ApplyDefaultTargetFilter(ManagerDefaultSettings_Foraging settings)
     {
+        if (settings.DefaultAllowAllTargets)
+        {
+            SetAllPlantsAllowed(true);
+            return;
+        }
+
         foreach (var plant in AllPlants)
         {
             var allowed =
@@ -390,6 +404,7 @@ internal sealed class ManagerJob_Foraging
         base.ExposeData();
 
         Utilities.Scribe_DefSet(ref AllowedPlants, "allowedPlants");
+        Scribe_Values.Look(ref _allowAllPlants, "allowAllPlants", false);
         Scribe_Values.Look(ref ForceFullyMature, "forceFullyMature");
         Scribe_Values.Look(ref SyncFilterAndAllowed, "syncFilterAndAllowed", false);
         Scribe_Values.Look(
@@ -421,6 +436,15 @@ internal sealed class ManagerJob_Foraging
             TriggerThreshold.SettingsChanged = Notify_ThresholdFilterChanged;
             TriggerThreshold.AllowAnyThresholdChanged = ConfigureThresholdTriggerParentFilter;
             ConfigureThresholdTriggerParentFilter();
+
+            if (!_allowAllPlants && AllPlants.Count > 0 && AllPlants.All(AllowedPlants.Contains))
+            {
+                _allowAllPlants = true;
+            }
+            if (_allowAllPlants)
+            {
+                SetAllPlantsAllowed(true);
+            }
         }
     }
 
@@ -432,6 +456,7 @@ internal sealed class ManagerJob_Foraging
             return;
         }
 
+        _allowAllPlants = false;
         foreach (var plant in AllPlants)
         {
             var shouldAllowPlant = false;
@@ -463,12 +488,26 @@ internal sealed class ManagerJob_Foraging
                 _ = AllowedPlants.Remove(plant);
             }
         }
+        if (_allowAllPlants)
+        {
+            SetAllPlantsAllowed(true);
+        }
         Notify_TargetsChanged();
         ConfigureThresholdTriggerParentFilter();
     }
 
+    internal void SetAllPlantsAllowed(bool allow)
+    {
+        foreach (var plant in AllPlants.ToList())
+        {
+            SetPlantAllowed(plant, allow);
+        }
+        _allowAllPlants = allow;
+    }
+
     public void SetPlantAllowed(ThingDef plant, bool allow, bool sync = true)
     {
+        _allowAllPlants = false;
         _ = allow ? AllowedPlants.Add(plant) : AllowedPlants.Remove(plant);
         Notify_TargetsChanged();
 
@@ -631,7 +670,7 @@ internal sealed class ManagerJob_Foraging
     }
 
     protected override bool IsDisallowedDesignation(Designation des) =>
-        des.target.HasThing && !AllowedPlants.Contains(des.target.Thing.def);
+        des.target.HasThing && !IsPlantTargetAllowed(des.target.Thing.def);
 
     // Only mature plants, or non-mature that yield something right now.
     private bool IsReadyToHarvest(Plant plant)
@@ -655,7 +694,7 @@ internal sealed class ManagerJob_Foraging
     protected override bool IsValidUndesignatedTarget(Plant target) =>
         target.def.plant != null
         && target.Map == Manager.map
-        && AllowedPlants.Contains(target.def)
+        && IsPlantTargetAllowed(target.def)
         && target.Spawned
         && Manager.map.designationManager.DesignationOn(target) == null
         && IsReadyToHarvest(target)
@@ -665,7 +704,7 @@ internal sealed class ManagerJob_Foraging
     protected override bool IsValidDesignatedTarget(Plant target) =>
         target.def.plant != null
         && target.Map == Manager.map
-        && AllowedPlants.Contains(target.def)
+        && IsPlantTargetAllowed(target.def)
         && target.Spawned
         && Utilities.IsInAllowedArea(ForagingArea, target.Position, InvertForagingArea);
 

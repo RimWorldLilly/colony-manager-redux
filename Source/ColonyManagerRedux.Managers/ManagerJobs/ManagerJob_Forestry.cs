@@ -163,6 +163,14 @@ internal sealed class ManagerJob_Forestry
     }
 
     public HashSet<ThingDef> AllowedTrees = [];
+
+    private bool _allowAllTrees;
+    internal bool AllowAllTrees => _allowAllTrees;
+    internal bool IsTreeTargetAllowed(ThingDef? tree) =>
+        tree != null
+        && AllPlants.Contains(tree)
+        && (_allowAllTrees || AllowedTrees.Contains(tree));
+
     public bool AllowSaplings;
     public HashSet<Area> ClearAreas = [];
     public Area? LoggingArea;
@@ -284,6 +292,12 @@ internal sealed class ManagerJob_Forestry
 
     private void ApplyDefaultTargetFilter(ManagerDefaultSettings_Forestry settings)
     {
+        if (settings.DefaultAllowAllTargets)
+        {
+            SetAllTreesAllowed(true);
+            return;
+        }
+
         foreach (var plant in AllPlants)
         {
             var allowed =
@@ -373,6 +387,7 @@ internal sealed class ManagerJob_Forestry
 
         // settings, references first!
         Utilities.Scribe_DefSet(ref AllowedTrees, "allowedTrees");
+        Scribe_Values.Look(ref _allowAllTrees, "allowAllTrees", false);
         Scribe_Values.Look(ref SyncFilterAndAllowed, "syncFilterAndAllowed", true);
         Scribe_Values.Look(ref _type, "type", ForestryJobType.Logging);
         Scribe_Values.Look(ref AllowSaplings, "allowSaplings");
@@ -419,6 +434,15 @@ internal sealed class ManagerJob_Forestry
             ConfigureThresholdTriggerParentFilter();
             TriggerThreshold.SettingsChanged = Notify_ThresholdFilterChanged;
             TriggerThreshold.AllowAnyThresholdChanged = ConfigureThresholdTriggerParentFilter;
+
+            if (!_allowAllTrees && AllPlants.Count > 0 && AllPlants.All(AllowedTrees.Contains))
+            {
+                _allowAllTrees = true;
+            }
+            if (_allowAllTrees)
+            {
+                SetAllTreesAllowed(true);
+            }
         }
     }
 
@@ -470,6 +494,7 @@ internal sealed class ManagerJob_Forestry
             return;
         }
 
+        _allowAllTrees = false;
         foreach (var thingDef in AllPlants)
         {
             _ = TriggerThreshold.ThresholdFilter.Allows(thingDef.plant.harvestedThingDef)
@@ -495,12 +520,26 @@ internal sealed class ManagerJob_Forestry
                 _ = AllowedTrees.Remove(tree);
             }
         }
+        if (_allowAllTrees)
+        {
+            SetAllTreesAllowed(true);
+        }
         Notify_TargetsChanged();
         ConfigureThresholdTriggerParentFilter();
     }
 
+    internal void SetAllTreesAllowed(bool allow)
+    {
+        foreach (var tree in AllPlants.ToList())
+        {
+            SetTreeAllowed(tree, allow);
+        }
+        _allowAllTrees = allow;
+    }
+
     public void SetTreeAllowed(ThingDef tree, bool allow, bool sync = true)
     {
+        _allowAllTrees = false;
         _ = allow ? AllowedTrees.Add(tree) : AllowedTrees.Remove(tree);
         Notify_TargetsChanged();
 
@@ -924,7 +963,7 @@ internal sealed class ManagerJob_Forestry
     protected override bool IsValidUndesignatedTarget(Plant target) =>
         target.def.plant != null
         && target.Map == Manager.map
-        && AllowedTrees.Contains(target.def)
+        && IsTreeTargetAllowed(target.def)
         && target.Spawned
         && Manager.map.designationManager.DesignationOn(target) == null
         && IsReadyToHarvest(target)
@@ -934,7 +973,7 @@ internal sealed class ManagerJob_Forestry
     protected override bool IsValidDesignatedTarget(Plant target) =>
         target.def.plant != null
         && target.Map == Manager.map
-        && AllowedTrees.Contains(target.def)
+        && IsTreeTargetAllowed(target.def)
         && target.Spawned
         && Utilities.IsInAllowedArea(LoggingArea, target.Position, InvertLoggingArea);
 

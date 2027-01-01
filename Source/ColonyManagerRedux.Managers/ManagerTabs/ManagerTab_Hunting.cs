@@ -116,20 +116,19 @@ internal sealed class ManagerTab_Hunting(Manager manager) : ManagerTab<ManagerJo
 
     public float DrawAnimalList(Vector2 pos, float width)
     {
-        var allowedAnimals = SelectedHuntingJob.AllowedAnimals;
-
         return Utilities.DrawToggleDefList(
             pos,
             width,
             SelectedHuntingJob.AllAnimals,
-            allowedAnimals.Contains,
+            SelectedHuntingJob.IsAnimalTargetAllowed,
             (animalDef, allow) => SelectedHuntingJob.SetAnimalAllowed(animalDef, allow),
             animalDef => animalDef.LabelCap,
             animalDef => GetAnimalKindTipSignal(animalDef, SelectedHuntingJob.TargetResource),
             (rect, animalDef) => Widgets.InfoCardButton(rect, animalDef.race),
             DrawAnimalListExtraIcons,
             _animalSearch,
-            drawAllowAllTargetsToggle: true
+            drawAllowAllTargetsToggle: true,
+            setAllAllowedTargets: SelectedHuntingJob.SetAllAnimalsAllowed
         );
     }
 

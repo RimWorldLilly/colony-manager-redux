@@ -101,6 +101,21 @@ internal sealed class ForagingWorkDataSceneTests
     }
 
     [Test]
+    public static void AllowAllPlantsSurvivesMapTargetLockChanges()
+    {
+        using var scene = new ManagerScene();
+        var job = NewForaging(scene);
+        _ = Grown(scene, 0);
+
+        job.PlantsLockedToMap = true;
+        job.SetAllPlantsAllowed(true);
+        job.PlantsLockedToMap = false;
+
+        Expect.IsTrue(job.AllowAllPlants);
+        Expect.IsTrue(job.AllPlants.All(job.IsPlantTargetAllowed));
+    }
+
+    [Test]
     public static void WhatIsGoneWhenSavingIsLeftOutOfThePlan()
     {
         using var scene = new ManagerScene();

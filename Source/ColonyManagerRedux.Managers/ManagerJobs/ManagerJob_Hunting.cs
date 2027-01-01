@@ -149,6 +149,31 @@ internal sealed class ManagerJob_Hunting
     private HashSet<PawnKindDef> _allowedAnimalsMeat = [];
     public HashSet<PawnKindDef> _allowedAnimalsLeather = [];
 
+    private bool _allowAllMeatAnimals;
+    private bool _allowAllLeatherAnimals;
+
+    internal bool AllowAllAnimals =>
+        TargetResource == HuntingTargetResource.Meat
+            ? _allowAllMeatAnimals
+            : _allowAllLeatherAnimals;
+
+    internal bool IsAnimalTargetAllowed(PawnKindDef? animal) =>
+        animal != null
+        && AllAnimals.Contains(animal)
+        && (AllowAllAnimals || AllowedAnimals.Contains(animal));
+
+    private void SetAllowAllAnimalsFlag(bool allow)
+    {
+        if (TargetResource == HuntingTargetResource.Meat)
+        {
+            _allowAllMeatAnimals = allow;
+        }
+        else
+        {
+            _allowAllLeatherAnimals = allow;
+        }
+    }
+
     public HashSet<PawnKindDef> AllowedAnimals =>
         TargetResource == HuntingTargetResource.Meat ? _allowedAnimalsMeat : _allowedAnimalsLeather;
 
@@ -340,6 +365,12 @@ internal sealed class ManagerJob_Hunting
 
     private void ApplyDefaultTargetFilter(ManagerDefaultSettings_Hunting settings)
     {
+        if (settings.DefaultAllowAllTargets)
+        {
+            SetAllAnimalsAllowed(true);
+            return;
+        }
+
         var defaultAllowedAnimals =
             TargetResource == HuntingTargetResource.Meat
                 ? settings.DefaultAllowedMeatAnimals
@@ -429,7 +460,7 @@ internal sealed class ManagerJob_Hunting
             && ShouldUnforbidCorpse(
                 _unforbidAllCorpses,
                 _unforbidHumanCorpses,
-                AllowedAnimals.Contains(kindDef),
+                IsAnimalTargetAllowed(kindDef),
                 raceProps.Humanlike
             )
         );
@@ -532,6 +563,8 @@ internal sealed class ManagerJob_Hunting
         Scribe_Values.Look(ref _targetResource, "targetResource", HuntingTargetResource.Meat);
         Utilities.Scribe_DefSet(ref _allowedAnimalsMeat, "allowedAnimals");
         Utilities.Scribe_DefSet(ref _allowedAnimalsLeather, "allowedAnimalsLeather");
+        Scribe_Values.Look(ref _allowAllMeatAnimals, "allowAllMeatAnimals", false);
+        Scribe_Values.Look(ref _allowAllLeatherAnimals, "allowAllLeatherAnimals", false);
         Scribe_Values.Look(ref SyncFilterAndAllowed, "syncFilterAndAllowed", true);
         Scribe_Values.Look(ref _unforbidCorpses, "unforbidCorpses", true);
         Scribe_Values.Look(ref _unforbidAllCorpses, "unforbidAllCorpses", true);
@@ -568,6 +601,23 @@ internal sealed class ManagerJob_Hunting
             ConfigureThresholdTriggerParentFilter();
             TriggerThreshold.SettingsChanged = Notify_ThresholdFilterChanged;
             TriggerThreshold.AllowAnyThresholdChanged = ConfigureThresholdTriggerParentFilter;
+
+            if (!_allowAllMeatAnimals && AllAnimals.Count > 0 && AllAnimals.All(_allowedAnimalsMeat.Contains))
+            {
+                _allowAllMeatAnimals = true;
+            }
+            if (
+                !_allowAllLeatherAnimals
+                && AllAnimals.Count > 0
+                && AllAnimals.All(_allowedAnimalsLeather.Contains)
+            )
+            {
+                _allowAllLeatherAnimals = true;
+            }
+            if (AllowAllAnimals)
+            {
+                SetAllAnimalsAllowed(true);
+            }
         }
     }
 
@@ -719,7 +769,20 @@ internal sealed class ManagerJob_Hunting
     public void RefreshAllAnimals()
     {
         AllAnimals = null;
+        if (AllowAllAnimals)
+        {
+            SetAllAnimalsAllowed(true);
+        }
         ConfigureThresholdTriggerParentFilter();
+    }
+
+    internal void SetAllAnimalsAllowed(bool allow)
+    {
+        foreach (var animal in AllAnimals.ToList())
+        {
+            SetAnimalAllowed(animal, allow);
+        }
+        SetAllowAllAnimalsFlag(allow);
     }
 
     public void SetAnimalAllowed(PawnKindDef animal, bool allow, bool sync = true)
@@ -729,6 +792,7 @@ internal sealed class ManagerJob_Hunting
             return;
         }
 
+        SetAllowAllAnimalsFlag(false);
         _ = allow ? AllowedAnimals.Add(animal) : AllowedAnimals.Remove(animal);
         Notify_TargetsChanged();
 
@@ -1000,7 +1064,7 @@ internal sealed class ManagerJob_Hunting
 
     protected override bool IsDisallowedDesignation(Designation des) =>
         des.target.Thing is Pawn pawn
-        && (pawn.kindDef == null || !AllowedAnimals.Contains(pawn.kindDef));
+        && (pawn.kindDef == null || !IsAnimalTargetAllowed(pawn.kindDef));
 
     [CoroutineSettingsMethod]
     private Coroutine ExecuteReduceDesignations(
@@ -1106,7 +1170,7 @@ internal sealed class ManagerJob_Hunting
         && target.kindDef != null
         && target.Map == Manager.map
         && target.health is { Dead: false }
-        && AllowedAnimals.Contains(target.kindDef)
+        && IsAnimalTargetAllowed(target.kindDef)
         && target.Spawned
         && Manager.map.designationManager.DesignationOn(target) == null
         // wild animals only
@@ -1122,7 +1186,7 @@ internal sealed class ManagerJob_Hunting
         && target.kindDef != null
         && target.Map == Manager.map
         && target.health is { Dead: false }
-        && AllowedAnimals.Contains(target.kindDef)
+        && IsAnimalTargetAllowed(target.kindDef)
         && target.Spawned
         // wild animals only
         && target.Faction == null
@@ -1281,6 +1345,7 @@ internal sealed class ManagerJob_Hunting
             return;
         }
 
+        SetAllowAllAnimalsFlag(false);
         foreach (var pawnKindDef in AllAnimals)
         {
             _ = IsSelectedResource(pawnKindDef)

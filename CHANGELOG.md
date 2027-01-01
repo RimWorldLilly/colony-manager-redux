@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Persist the Resource Gathering, Foraging, Forestry and Hunting allow-all target selections across map-locked target-list refreshes, including legacy-save restoration and separate meat/leather hunting selections.
+
 ### Tests
 
 - [0.29.1458] Add scene regression coverage for persistent allow-all mineral and deconstructible-building selection across target-list refreshes and mining-area changes.

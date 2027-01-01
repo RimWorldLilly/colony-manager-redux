@@ -126,19 +126,18 @@ internal sealed class ManagerTab_Foraging(Manager manager)
 
     public float DrawPlantList(Vector2 pos, float width)
     {
-        var allowedPlants = SelectedForagingJob.AllowedPlants;
-
         return Utilities.DrawToggleDefList(
             pos,
             width,
             SelectedForagingJob.AllPlants,
-            allowedPlants.Contains,
+            SelectedForagingJob.IsPlantTargetAllowed,
             (plantDef, allow) => SelectedForagingJob.SetPlantAllowed(plantDef, allow),
             plantDef => plantDef.LabelCap,
             plantDef => new TipSignal(() => GetPlantTooltip(plantDef), plantDef.GetHashCode()),
             (rect, plantDef) => Widgets.InfoCardButton(rect, plantDef),
             search: _plantSearch,
-            drawAllowAllTargetsToggle: true
+            drawAllowAllTargetsToggle: true,
+            setAllAllowedTargets: SelectedForagingJob.SetAllPlantsAllowed
         );
     }
 

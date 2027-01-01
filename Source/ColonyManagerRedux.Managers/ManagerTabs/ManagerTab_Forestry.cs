@@ -287,19 +287,18 @@ internal sealed class ManagerTab_Forestry(Manager manager)
 
     public float DrawTreeList(Vector2 pos, float width)
     {
-        var allowedTrees = SelectedForestryJob.AllowedTrees;
-
         return Utilities.DrawToggleDefList(
             pos,
             width,
             SelectedForestryJob.AllPlants,
-            allowedTrees.Contains,
+            SelectedForestryJob.IsTreeTargetAllowed,
             (plantDef, allow) => SelectedForestryJob.SetTreeAllowed(plantDef, allow),
             plantDef => plantDef.LabelCap,
             plantDef => new TipSignal(() => GetTreeTooltip(plantDef), plantDef.GetHashCode()),
             (rect, plantDef) => Widgets.InfoCardButton(rect, plantDef),
             search: _treeSearch,
-            drawAllowAllTargetsToggle: true
+            drawAllowAllTargetsToggle: true,
+            setAllAllowedTargets: SelectedForestryJob.SetAllTreesAllowed
         );
     }
 

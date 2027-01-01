@@ -106,6 +106,21 @@ internal sealed class ForestryWorkDataSceneTests
     }
 
     [Test]
+    public static void AllowAllTreesSurvivesMapTargetLockChanges()
+    {
+        using var scene = new ManagerScene();
+        var job = NewForestry(scene);
+        _ = Tree(scene, 0);
+
+        job.PlantsLockedToMap = true;
+        job.SetAllTreesAllowed(true);
+        job.PlantsLockedToMap = false;
+
+        Expect.IsTrue(job.AllowAllTrees);
+        Expect.IsTrue(job.AllPlants.All(job.IsTreeTargetAllowed));
+    }
+
+    [Test]
     public static void WhatIsGoneWhenSavingIsLeftOutOfThePlan()
     {
         using var scene = new ManagerScene();

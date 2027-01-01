@@ -93,6 +93,40 @@ internal sealed class HuntingWorkDataSceneTests
     }
 
     [Test]
+    public static void AllowAllAnimalsSurvivesMapTargetLockChanges()
+    {
+        using var scene = new ManagerScene();
+        var job = scene.AddHuntingJob(Prey);
+        _ = Animal(scene, 0);
+
+        job.AnimalsLockedToMap = true;
+        job.SetAllAnimalsAllowed(true);
+        job.AnimalsLockedToMap = false;
+
+        Expect.IsTrue(job.AllowAllAnimals);
+        Expect.IsTrue(job.AllAnimals.All(job.IsAnimalTargetAllowed));
+    }
+
+    [Test]
+    public static void MeatAndLeatherKeepSeparateAllowAllModes()
+    {
+        using var scene = new ManagerScene();
+        var job = scene.AddHuntingJob(Prey);
+
+        job.SetAllAnimalsAllowed(true);
+        Expect.IsTrue(job.AllowAllAnimals);
+
+        job.TargetResource = ManagerJob_Hunting.HuntingTargetResource.Leather;
+        Expect.IsFalse(job.AllowAllAnimals);
+
+        job.SetAllAnimalsAllowed(true);
+        job.TargetResource = ManagerJob_Hunting.HuntingTargetResource.Meat;
+        Expect.IsTrue(job.AllowAllAnimals);
+        job.TargetResource = ManagerJob_Hunting.HuntingTargetResource.Leather;
+        Expect.IsTrue(job.AllowAllAnimals);
+    }
+
+    [Test]
     public static void WhatIsGoneWhenSavingIsLeftOutOfThePlan()
     {
         using var scene = new ManagerScene();
