@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Documentation
 
+- [0.29.1455] Set the displayed mod name to `Colony Manager Redux (Lilly's Fork)` and clarify the documented differences from Fluffy's original.
+
+### Documentation
+
 - [0.29.1454] Rename the displayed mod to Lilly's Colony Manager and document verified differences from Fluffy's original Colony Manager.
 
 ### Documentation
