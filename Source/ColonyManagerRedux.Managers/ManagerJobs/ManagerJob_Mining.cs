@@ -279,11 +279,9 @@ internal sealed class ManagerJob_Mining
     internal bool AllowAllBuildings => _allowAllBuildings;
     internal bool AllowAllMinerals => _allowAllMinerals;
 
-    internal bool IsBuildingTargetAllowed(ThingDef? building) =>
-        building != null && (_allowAllBuildings || AllowedBuildings.Contains(building));
+    internal bool IsBuildingTargetAllowed(ThingDef? building) => AllowedBuilding(building);
 
-    internal bool IsMineralTargetAllowed(ThingDef? mineral) =>
-        mineral != null && (_allowAllMinerals || AllowedMinerals.Contains(mineral));
+    internal bool IsMineralTargetAllowed(ThingDef? mineral) => AllowedMineral(mineral);
 
     private readonly CachedValue<List<(Building building, CompDeepDrill drill)>> _cachedDeepDrills;
     private List<(Building building, CompDeepDrill drill)> DeepDrills =>
@@ -799,10 +797,10 @@ internal sealed class ManagerJob_Mining
         thingDef != null && (AllowedMineral(thingDef) || AllowedBuilding(thingDef));
 
     public bool AllowedBuilding(ThingDef? thingDef) =>
-        thingDef != null && AllowedBuildings.Contains(thingDef);
+        thingDef != null && (_allowAllBuildings || AllowedBuildings.Contains(thingDef));
 
     public bool AllowedMineral(ThingDef? thingDef) =>
-        thingDef != null && AllowedMinerals.Contains(thingDef);
+        thingDef != null && (_allowAllMinerals || AllowedMinerals.Contains(thingDef));
 
     public override void CleanUp(ManagerLog? jobLog)
     {

@@ -213,6 +213,11 @@ internal sealed class ManagerJobMiningTargetSceneTests
         job.SetAllMineralsAllowed(true);
         Expect.IsTrue(job.AllowAllMinerals);
         job.AllowedMinerals.Clear();
+        Expect.IsTrue(job.AllowedMineral(SteelVein));
+        Expect.IsTrue(
+            job.AllMinerals.All(job.IsMineralTargetAllowed),
+            "The persisted allow-all mode should keep every mineral checkbox checked."
+        );
         Expect.IsTrue(
             job.AllMinerals.All(job.IsMineralTargetAllowed),
             "The persisted allow-all mode should keep every mineral checkbox checked."
@@ -237,6 +242,14 @@ internal sealed class ManagerJobMiningTargetSceneTests
         job.SetAllBuildingsAllowed(true);
         Expect.IsTrue(job.AllowAllBuildings);
         job.AllowedBuildings.Clear();
+        Expect.IsTrue(
+            job.AllDeconstructibleBuildings.All(b => job.AllowedBuilding(b)),
+            "The persisted allow-all mode should allow every deconstructible building."
+        );
+        Expect.IsTrue(
+            job.AllDeconstructibleBuildings.All(job.IsBuildingTargetAllowed),
+            "The persisted allow-all mode should keep every building checkbox checked."
+        );
         Expect.IsTrue(
             job.AllDeconstructibleBuildings.All(job.IsBuildingTargetAllowed),
             "The persisted allow-all mode should keep every building checkbox checked."
