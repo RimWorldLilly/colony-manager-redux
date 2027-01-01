@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Tests
+
+- [0.29.1458] Add scene regression coverage for persistent allow-all mineral and deconstructible-building selection across target-list refreshes and mining-area changes.
+
+
 ### Fixed
 
 - Keep the Resource Gathering tab's allow-all mineral and building selections active when target lists refresh or the saved job is loaded; the all-target toggle now applies to deconstruction buildings through the same persistent selection mode.

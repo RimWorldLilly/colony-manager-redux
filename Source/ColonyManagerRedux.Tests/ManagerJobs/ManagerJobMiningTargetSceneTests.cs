@@ -212,7 +212,7 @@ internal sealed class ManagerJobMiningTargetSceneTests
 
         job.SetAllMineralsAllowed(true);
         Expect.IsTrue(job.AllowAllMinerals);
-        _ = job.AllowedMinerals.Clear();
+        job.AllowedMinerals.Clear();
 
         job.RefreshAllBuildingsAndMinerals();
 
@@ -232,7 +232,7 @@ internal sealed class ManagerJobMiningTargetSceneTests
 
         job.SetAllBuildingsAllowed(true);
         Expect.IsTrue(job.AllowAllBuildings);
-        _ = job.AllowedBuildings.Clear();
+        job.AllowedBuildings.Clear();
 
         job.RefreshAllBuildingsAndMinerals();
 
