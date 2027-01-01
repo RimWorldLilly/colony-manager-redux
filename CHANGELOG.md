@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Keep the Resource Gathering tab's allow-all mineral and building selections active when target lists refresh or the saved job is loaded; the all-target toggle now applies to deconstruction buildings through the same persistent selection mode.
+
 ### Documentation
 
 - [0.29.1455] Set the displayed mod name to `Colony Manager Redux (Lilly's Fork)` and clarify the documented differences from Fluffy's original.

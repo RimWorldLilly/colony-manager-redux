@@ -176,7 +176,8 @@ internal sealed partial class ManagerTab_Mining(Manager manager)
                 }
             },
             search: _buildingSearch,
-            drawAllowAllTargetsToggle: true
+            drawAllowAllTargetsToggle: true,
+            setAllAllowedTargets: SelectedMiningJob.SetAllBuildingsAllowed
         );
     }
 
@@ -239,7 +240,8 @@ internal sealed partial class ManagerTab_Mining(Manager manager)
             mineral => new TipSignal(() => GetMineralTooltip(mineral), mineral.GetHashCode()),
             (rect, mineral) => Widgets.InfoCardButton(rect, mineral),
             search: _mineralSearch,
-            drawAllowAllTargetsToggle: true
+            drawAllowAllTargetsToggle: true,
+            setAllAllowedTargets: SelectedMiningJob.SetAllMineralsAllowed
         );
     }
 

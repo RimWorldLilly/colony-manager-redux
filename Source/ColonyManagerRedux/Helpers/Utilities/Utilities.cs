@@ -1158,7 +1158,8 @@ public static class Utilities
         Action<Rect, T>? drawInfoCardButton = null,
         Action<Rect, T, bool>? drawExtraIcons = null,
         QuickSearchWidget? search = null,
-        bool drawAllowAllTargetsToggle = false
+        bool drawAllowAllTargetsToggle = false,
+        Action<bool>? setAllAllowedTargets = null
     )
         where T : Def =>
         DrawToggleDefList(
@@ -1178,7 +1179,8 @@ public static class Utilities
                     return float.PositiveInfinity;
                 },
             search,
-            drawAllowAllTargetsToggle
+            drawAllowAllTargetsToggle,
+            setAllAllowedTargets
         );
 
     /// <summary>
@@ -1222,7 +1224,8 @@ public static class Utilities
         Action<Rect, T>? drawInfoCardButton,
         Func<Rect, T, bool, float>? drawExtraIcons,
         QuickSearchWidget? search = null,
-        bool drawAllowAllTargetsToggle = false
+        bool drawAllowAllTargetsToggle = false,
+        Action<bool>? setAllAllowedTargets = null
     )
         where T : Def
     {
@@ -1252,6 +1255,12 @@ public static class Utilities
 
             void SetAllAllowed(bool allow)
             {
+                if (setAllAllowedTargets != null)
+                {
+                    setAllAllowedTargets(allow);
+                    return;
+                }
+
                 foreach (var item in allItems)
                 {
                     if (isAllowed(item) != allow)

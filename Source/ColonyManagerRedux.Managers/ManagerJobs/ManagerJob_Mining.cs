@@ -273,6 +273,12 @@ internal sealed class ManagerJob_Mining
 
     public HashSet<ThingDef> AllowedMinerals = [];
 
+    private bool _allowAllBuildings;
+    private bool _allowAllMinerals;
+
+    internal bool AllowAllBuildings => _allowAllBuildings;
+    internal bool AllowAllMinerals => _allowAllMinerals;
+
     private readonly CachedValue<List<(Building building, CompDeepDrill drill)>> _cachedDeepDrills;
     private List<(Building building, CompDeepDrill drill)> DeepDrills =>
         [
@@ -461,6 +467,13 @@ internal sealed class ManagerJob_Mining
 
     private void ApplyDefaultTargetFilter(ManagerDefaultSettings_Mining settings)
     {
+        if (settings.DefaultAllowAllTargets)
+        {
+            SetAllBuildingsAllowed(true);
+            SetAllMineralsAllowed(true);
+            return;
+        }
+
         foreach (var building in AllDeconstructibleBuildings)
         {
             var allowed =
@@ -893,6 +906,8 @@ internal sealed class ManagerJob_Mining
 
         Utilities.Scribe_DefSet(ref AllowedMinerals, "allowedMinerals");
         Utilities.Scribe_DefSet(ref AllowedBuildings, "allowedBuildings");
+        Scribe_Values.Look(ref _allowAllMinerals, "allowAllMinerals", false);
+        Scribe_Values.Look(ref _allowAllBuildings, "allowAllBuildings", false);
         Scribe_Values.Look(
             ref _mineralsLockedToMap,
             "mineralsLockedToMap",
@@ -955,6 +970,15 @@ internal sealed class ManagerJob_Mining
             ConfigureThresholdTriggerParentFilter();
             TriggerThreshold.SettingsChanged = Notify_ThresholdFilterChanged;
             TriggerThreshold.AllowAnyThresholdChanged = ConfigureThresholdTriggerParentFilter;
+
+            if (_allowAllBuildings)
+            {
+                SetAllBuildingsAllowed(true);
+            }
+            if (_allowAllMinerals)
+            {
+                SetAllMineralsAllowed(true);
+            }
 
             TaskPriorityOrder = Utilities_Mining.EnsureAllEnumValuesPresent(
                 TaskPriorityOrder ?? [.. ManagerDefaultSettings.DefaultTaskPriorityOrder],
@@ -1545,6 +1569,11 @@ internal sealed class ManagerJob_Mining
             return;
         }
 
+        // A threshold-filter edit replaces the resource/building selection, so it also
+        // replaces any sticky allow-all mode established by the target-list toggle.
+        _allowAllBuildings = false;
+        _allowAllMinerals = false;
+
         foreach (var building in AllDeconstructibleBuildings)
         {
             _ = GetMaterialsInBuilding(building).Any(TriggerThreshold.ThresholdFilter.Allows)
@@ -1568,11 +1597,82 @@ internal sealed class ManagerJob_Mining
         AllDeconstructibleBuildings = null;
         AllMinerals = null;
 
+        if (_allowAllBuildings)
+        {
+            SetAllBuildingsAllowed(true);
+        }
+        if (_allowAllMinerals)
+        {
+            SetAllMineralsAllowed(true);
+        }
+
         ConfigureThresholdTriggerParentFilter();
+    }
+
+    internal void SetAllBuildingsAllowed(bool allow)
+    {
+        _allowAllBuildings = allow;
+        SetAllowedTargetDefs(
+            AllDeconstructibleBuildings,
+            AllowedBuildings,
+            allow,
+            GetMaterialsInBuilding
+        );
+    }
+
+    internal void SetAllMineralsAllowed(bool allow)
+    {
+        _allowAllMinerals = allow;
+        SetAllowedTargetDefs(AllMinerals, AllowedMinerals, allow, GetMaterialsInMineral);
+    }
+
+    private void SetAllowedTargetDefs(
+        IEnumerable<ThingDef> targets,
+        HashSet<ThingDef> allowedTargets,
+        bool allow,
+        Func<ThingDef, IEnumerable<ThingDef>> getMaterials
+    )
+    {
+        var changed = false;
+        HashSet<ThingDef> affectedMaterials = [];
+
+        foreach (var target in targets)
+        {
+            changed |= allow ? allowedTargets.Add(target) : allowedTargets.Remove(target);
+            if (SyncFilterAndAllowed)
+            {
+                affectedMaterials.UnionWith(getMaterials(target));
+            }
+        }
+
+        if (changed)
+        {
+            Notify_TargetsChanged();
+        }
+
+        if (!SyncFilterAndAllowed || affectedMaterials.Count == 0)
+        {
+            return;
+        }
+
+        Sync = Utilities.SyncDirection.AllowedToFilter;
+        var materialsStillAllowed = AllowedBuildings
+            .SelectMany(GetMaterialsInBuilding)
+            .Concat(AllowedMinerals.SelectMany(GetMaterialsInMineral))
+            .ToHashSet();
+
+        foreach (var material in affectedMaterials)
+        {
+            TriggerThreshold.ThresholdFilter.SetAllow(
+                material,
+                materialsStillAllowed.Contains(material)
+            );
+        }
     }
 
     public void SetBuildingAllowed(ThingDef building, bool allow, bool sync = true)
     {
+        _allowAllBuildings = false;
         _ = allow ? AllowedBuildings.Add(building) : AllowedBuildings.Remove(building);
         Notify_TargetsChanged();
 
@@ -1592,6 +1692,7 @@ internal sealed class ManagerJob_Mining
 
     public void SetAllowMineral(ThingDef mineral, bool allow, bool sync = true)
     {
+        _allowAllMinerals = false;
         _ = allow ? AllowedMinerals.Add(mineral) : AllowedMinerals.Remove(mineral);
         Notify_TargetsChanged();
 

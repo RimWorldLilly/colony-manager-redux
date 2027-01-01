@@ -204,6 +204,73 @@ internal sealed class ManagerJobMiningTargetSceneTests
     }
 
     [Test]
+    public static void AllowAllMineralsIsReappliedWhenTheTargetListIsRefreshed()
+    {
+        using var scene = new ManagerScene();
+        var job = scene.AddMiningJob();
+        job.MineralsLockedToMap = false;
+
+        job.SetAllMineralsAllowed(true);
+        Expect.IsTrue(job.AllowAllMinerals);
+        _ = job.AllowedMinerals.Clear();
+
+        job.RefreshAllBuildingsAndMinerals();
+
+        Expect.IsTrue(job.AllowAllMinerals);
+        Expect.That(
+            () => job.AllMinerals.All(job.AllowedMinerals.Contains),
+            "Every mineral should remain allowed after refreshing the target list."
+        );
+    }
+
+    [Test]
+    public static void AllowAllBuildingsIsReappliedWhenTheTargetListIsRefreshed()
+    {
+        using var scene = new ManagerScene();
+        var job = scene.AddMiningJob();
+        job.BuildingsLockedToMap = false;
+
+        job.SetAllBuildingsAllowed(true);
+        Expect.IsTrue(job.AllowAllBuildings);
+        _ = job.AllowedBuildings.Clear();
+
+        job.RefreshAllBuildingsAndMinerals();
+
+        Expect.IsTrue(job.AllowAllBuildings);
+        Expect.That(
+            () => job.AllDeconstructibleBuildings.All(job.AllowedBuildings.Contains),
+            "Every deconstructible building should remain allowed after refreshing the target list."
+        );
+    }
+
+    [Test]
+    public static void ChangingTheMiningAreaDoesNotClearAllowAllMinerals()
+    {
+        using var scene = new ManagerScene();
+        var job = scene.AddMiningJob();
+        var vein = SpawnVein(scene);
+        job.SetAllMineralsAllowed(true);
+
+        job.MiningArea = scene.AddArea("CMRTest-mining-first", [vein.Position]);
+        job.MiningArea = scene.AddArea("CMRTest-mining-second", [vein.Position + new IntVec3(1, 0, 0)]);
+
+        Expect.IsTrue(job.AllowAllMinerals);
+        Expect.IsTrue(job.AllMinerals.All(job.AllowedMinerals.Contains));
+    }
+
+    [Test]
+    public static void ManuallyChangingOneMineralTurnsOffAllowAllMode()
+    {
+        using var scene = new ManagerScene();
+        var job = scene.AddMiningJob();
+        job.SetAllMineralsAllowed(true);
+
+        job.SetAllowMineral(SteelVein, false);
+
+        Expect.IsFalse(job.AllowAllMinerals);
+    }
+
+    [Test]
     public static void FoggedVeinIsRejected()
     {
         using var scene = new ManagerScene();
