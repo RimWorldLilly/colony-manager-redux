@@ -279,6 +279,12 @@ internal sealed class ManagerJob_Mining
     internal bool AllowAllBuildings => _allowAllBuildings;
     internal bool AllowAllMinerals => _allowAllMinerals;
 
+    internal bool IsBuildingTargetAllowed(ThingDef? building) =>
+        building != null && (_allowAllBuildings || AllowedBuildings.Contains(building));
+
+    internal bool IsMineralTargetAllowed(ThingDef? mineral) =>
+        mineral != null && (_allowAllMinerals || AllowedMinerals.Contains(mineral));
+
     private readonly CachedValue<List<(Building building, CompDeepDrill drill)>> _cachedDeepDrills;
     private List<(Building building, CompDeepDrill drill)> DeepDrills =>
         [

@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Keep the Resource Gathering tab's allow-all mineral and building selections active when target lists refresh or the saved job is loaded; the all-target toggle now applies to deconstruction buildings through the same persistent selection mode.
+- Keep allow-all target rows visually selected from the persisted allow-all mode, even while their per-definition selection sets are being rebuilt.
 
 ### Documentation
 
