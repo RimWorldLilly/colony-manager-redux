@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Persist the Resource Gathering, Foraging, Forestry and Hunting allow-all target selections across map-locked target-list refreshes, including legacy-save restoration and separate meat/leather hunting selections.
+- Apply Forestry's persistent allow-all state to the designation cleanup and clear-area planning checks as well as the visible tree list.
 
 ### Tests
 

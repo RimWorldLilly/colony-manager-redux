@@ -591,7 +591,7 @@ internal sealed class ManagerJob_Forestry
     }
 
     protected override bool IsDisallowedDesignation(Designation des) =>
-        des.target.HasThing && !AllowedTrees.Contains(des.target.Thing.def);
+        des.target.HasThing && !IsTreeTargetAllowed(des.target.Thing.def);
 
     [CoroutineSettingsMethod(HasOperationsPerTickSetting = false)]
     protected override Coroutine GatherJobDataCoroutine(
@@ -798,7 +798,7 @@ internal sealed class ManagerJob_Forestry
                 !ShouldPlanClearCut(
                     plant.Spawned,
                     () => designationManager.AllDesignationsOn(plant).Any(),
-                    () => AllowedTrees.Contains(plant.def),
+                    () => IsTreeTargetAllowed(plant.def),
                     // we don't cut stuff in growing zones
                     () => map.zoneManager.ZoneAt(cell) is IPlantToGrowSettable,
                     // nor in plant pots (or hydroponics)
