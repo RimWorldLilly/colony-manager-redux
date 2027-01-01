@@ -1,10 +1,11 @@
 [Project README](README.md) | [Common Development Guidelines](https://github.com/RimWorldLilly/RimWorldModBase/blob/master/README.MD)
 
-# AI Work Guide — Colony Manager Redux
+# AI Work Guide — Lilly's Colony Manager
 
 ## Project identity
 
-- Mod name: Colony Manager Redux
+- Mod name: Lilly's Colony Manager
+- Previous name: Colony Manager Redux
 - PackageId: `Lilly.ColonyManagerRedux`
 - Supported game version: RimWorld 1.7 only
 - Target framework: `net10.0`

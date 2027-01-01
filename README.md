@@ -1,6 +1,6 @@
 [AI Work Guide](AI_WORK_GUIDE.md) | [Common Development Guidelines](https://github.com/RimWorldLilly/RimWorldModBase/blob/master/README.MD)
 
-# Colony Manager Redux
+# Lilly's Colony Manager
 
 [![RimWorld 1.7](https://img.shields.io/badge/RimWorld-1.7-brightgreen.svg)](http://rimworldgame.com/) [![Build](https://github.com/RimWorldLilly/colony-manager-redux/actions/workflows/ci.yml/badge.svg)](https://github.com/RimWorldLilly/colony-manager-redux/actions/workflows/ci.yml)
 
@@ -10,7 +10,7 @@
 > [!IMPORTANT]  
 > This mod depends on [ilyvion's Laboratory](https://github.com/ilyvion/ilyvion-laboratory) to work. If you're installing this mod manually (i.e. not from the Steam Workshop), make sure you install it too. Also, whenever this mod requires an update to ilyvion's Laboratory to function properly, I will make sure to announce that in the change notes, so when you update this mod, either also always update ilyvion's Laboratory, to be safe, or track which version you have so you know when to update.
 
-**Colony Manager Redux** lets you assign tedious managerial tasks to your colonists instead of doing them by hand. You configure the resource you want and how much of it to maintain, and the mod, along with a colonist with the manager work type, takes care of the rest. It's a spiritual successor to Fluffy's Colony Manager, built as a separate, actively maintained project.
+**Lilly's Colony Manager** lets you assign tedious managerial tasks to your colonists instead of doing them by hand. You configure the resource you want and how much of it to maintain, and the mod, along with a colonist with the manager work type, takes care of the rest. It's a spiritual successor to Fluffy's Colony Manager, built as a separate, actively maintained project.
 
 ## Features
 

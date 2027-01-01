@@ -1,3 +1,6 @@
+v0.29.1454
+- [Docs] Rename the displayed mod and document differences from Fluffy's original Colony Manager.
+
 v0.29.1453
 - [Build] Refresh compiled RimWorld 1.7 mod assemblies.
 

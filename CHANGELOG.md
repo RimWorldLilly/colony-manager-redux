@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Documentation
 
+- [0.29.1454] Rename the displayed mod to Lilly's Colony Manager and document verified differences from Fluffy's original Colony Manager.
+
+### Documentation
+
 - [0.29.1448] Remove Markdown-only link syntax from About attributions and keep the description within the 8,000-byte UTF-8 limit, counting XML indentation.
 
 - [0.29.1447] Expand the About description in Korean and English with the verified in-game setup flow, manager-job summaries, required dependencies, optional integrations, license terms and asset attributions.
