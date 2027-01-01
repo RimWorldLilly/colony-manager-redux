@@ -977,14 +977,7 @@ internal sealed class ManagerJob_Mining
             TriggerThreshold.SettingsChanged = Notify_ThresholdFilterChanged;
             TriggerThreshold.AllowAnyThresholdChanged = ConfigureThresholdTriggerParentFilter;
 
-            if (_allowAllBuildings)
-            {
-                SetAllBuildingsAllowed(true);
-            }
-            if (_allowAllMinerals)
-            {
-                SetAllMineralsAllowed(true);
-            }
+            RestoreAllowAllTargetModesAfterLoad();
 
             TaskPriorityOrder = Utilities_Mining.EnsureAllEnumValuesPresent(
                 TaskPriorityOrder ?? [.. ManagerDefaultSettings.DefaultTaskPriorityOrder],
@@ -1613,6 +1606,39 @@ internal sealed class ManagerJob_Mining
         }
 
         ConfigureThresholdTriggerParentFilter();
+    }
+
+    internal void RestoreAllowAllTargetModesAfterLoad()
+    {
+        // Saves from before allow-all mode was persisted contain only the selected Def sets.
+        // When every target available to that job is selected, preserve that intent as the
+        // new sticky allow-all mode so later target-list refreshes include newly available Defs.
+        if (
+            !_allowAllBuildings
+            && AllDeconstructibleBuildings.Count > 0
+            && AllDeconstructibleBuildings.All(AllowedBuildings.Contains)
+        )
+        {
+            _allowAllBuildings = true;
+        }
+
+        if (
+            !_allowAllMinerals
+            && AllMinerals.Count > 0
+            && AllMinerals.All(AllowedMinerals.Contains)
+        )
+        {
+            _allowAllMinerals = true;
+        }
+
+        if (_allowAllBuildings)
+        {
+            SetAllBuildingsAllowed(true);
+        }
+        if (_allowAllMinerals)
+        {
+            SetAllMineralsAllowed(true);
+        }
     }
 
     internal void SetAllBuildingsAllowed(bool allow)

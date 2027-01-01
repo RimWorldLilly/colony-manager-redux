@@ -252,6 +252,34 @@ internal sealed class ManagerJobMiningTargetSceneTests
     }
 
     [Test]
+    public static void LegacySaveWithEveryMineralSelectedRestoresAllowAllMode()
+    {
+        using var scene = new ManagerScene();
+        var job = scene.AddMiningJob();
+        job.MineralsLockedToMap = false;
+        job.AllowedMinerals.UnionWith(job.AllMinerals);
+
+        job.RestoreAllowAllTargetModesAfterLoad();
+
+        Expect.IsTrue(job.AllowAllMinerals);
+        Expect.IsTrue(job.AllMinerals.All(job.IsMineralTargetAllowed));
+    }
+
+    [Test]
+    public static void LegacySaveWithEveryBuildingSelectedRestoresAllowAllMode()
+    {
+        using var scene = new ManagerScene();
+        var job = scene.AddMiningJob();
+        job.BuildingsLockedToMap = false;
+        job.AllowedBuildings.UnionWith(job.AllDeconstructibleBuildings);
+
+        job.RestoreAllowAllTargetModesAfterLoad();
+
+        Expect.IsTrue(job.AllowAllBuildings);
+        Expect.IsTrue(job.AllDeconstructibleBuildings.All(job.IsBuildingTargetAllowed));
+    }
+
+    [Test]
     public static void ChangingTheMiningAreaDoesNotClearAllowAllMinerals()
     {
         using var scene = new ManagerScene();
