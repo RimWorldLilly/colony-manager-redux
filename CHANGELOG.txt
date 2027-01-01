@@ -1,3 +1,6 @@
+v0.29.1462
+- [Build] Refresh compiled RimWorld 1.7 mod assemblies.
+
 v0.29.1456
 - [Build] Refresh compiled RimWorld 1.7 mod assemblies.
 
